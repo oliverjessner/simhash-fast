@@ -35,11 +35,12 @@ function lookup(s, out, legacy) {
     b = (b + a) | 0
   }
   if (s.length) {
-    // At most three partial words. No out-of-bounds string reads.
+    // Keep partial words in 32-bit arithmetic even when a shifted code unit
+    // overflows a signed integer. Final mixing only uses the low 32 bits.
     const shift = legacy ? 8 : 16
-    for (let j = 0; j < step && i < s.length; j++) a += s.charCodeAt(i++) << (j * shift)
-    for (let j = 0; j < step && i < s.length; j++) b += s.charCodeAt(i++) << (j * shift)
-    for (let j = 0; i < s.length; j++) c += s.charCodeAt(i++) << (j * shift)
+    for (let j = 0; j < step && i < s.length; j++) a = (a + (s.charCodeAt(i++) << (j * shift))) | 0
+    for (let j = 0; j < step && i < s.length; j++) b = (b + (s.charCodeAt(i++) << (j * shift))) | 0
+    for (let j = 0; i < s.length; j++) c = (c + (s.charCodeAt(i++) << (j * shift))) | 0
 
     c = ((c ^ b) - rotate(b, 14, legacy)) | 0
     a = ((a ^ c) - rotate(c, 11, legacy)) | 0
@@ -84,10 +85,49 @@ function checkToken(text, weight) {
   if (!Number.isFinite(weight)) throw new RangeError('Weight must be finite')
 }
 
+// Each byte counts one bit from the corresponding byte of the input.
+// Flush after 255 votes, before a carry can cross byte boundaries.
+function addOnes(counts, high, low) {
+  for (let j = 0; j < 8; j++) {
+    counts[j] += (high >>> j) & 0x01010101
+    counts[j + 8] += (low >>> j) & 0x01010101
+  }
+}
+
+// A byte with more than half the votes crosses 128 after biasing.
+// Even the largest possible count plus bias is at most 255.
+function majority(counts, offset, n) {
+  const bias = (127 - (n >>> 1)) * 0x01010101
+  let word = 0
+  for (let j = 0; j < 8; j++) {
+    word |= ((counts[offset + j] + bias) & 0x80808080) >>> (7 - j)
+  }
+  return word >>> 0
+}
+
+function flushVotes(counts, n, sums) {
+  // Counters run from low to high bits within each word. The weighted
+  // accumulator stores the most significant bit first.
+  for (let j = 0; j < 8; j++) {
+    let high = counts[j]
+    let low = counts[8 + j]
+    for (let bit = 31 - j; bit >= 0; bit -= 8) {
+      sums[bit] += (high & 255) * 2 - n
+      sums[bit + 32] += (low & 255) * 2 - n
+      high >>>= 8
+      low >>>= 8
+    }
+  }
+}
+
 function fingerprint(tokens, legacy) {
   if (!Array.isArray(tokens)) throw new TypeError('Expected an array of tokens')
   const pair = [0, 0]
-  const sums = tokens.length > 1 ? new Float64Array(64) : null
+  const single = tokens.length === 1
+  let sums = null
+  let counts = null
+  let pending = 0
+  let unitVotes = !legacy
   let width = 64
   let valid = 64
   for (let i = 0; i < tokens.length; ++i) {
@@ -103,17 +143,33 @@ function fingerprint(tokens, legacy) {
       valid = Math.min(valid, alignLegacy(pair))
       if (i === 0) width = valid
     }
-    if (!sums) {
+    if (single) {
       if (weight < 0) {
         pair[0] = ~pair[0]
         pair[1] = ~pair[1]
       } else if (weight === 0) pair[0] = pair[1] = 0
+    } else if (unitVotes && weight === 1) {
+      counts ??= new Uint32Array(16)
+      if (pending === 255) {
+        sums ??= new Float64Array(64)
+        flushVotes(counts, pending, sums)
+        counts.fill(0)
+        pending = 0
+      }
+      addOnes(counts, pair[0], pair[1])
+      pending++
     } else {
+      sums ??= new Float64Array(64)
+      if (pending > 0) flushVotes(counts, pending, sums)
+      // Regrouping later unit votes could change floating-point rounding.
+      pending = 0
+      unitVotes = false
       vote(sums, 0, pair[0], weight)
       vote(sums, 32, pair[1], weight)
     }
   }
   if (sums) {
+    if (pending > 0) flushVotes(counts, pending, sums)
     let high = 0
     let low = 0
     for (let j = 0; j < 32; j++) {
@@ -122,6 +178,9 @@ function fingerprint(tokens, legacy) {
     }
     pair[0] = high >>> 0
     pair[1] = low >>> 0
+  } else if (pending > 0) {
+    pair[0] = majority(counts, 0, pending)
+    pair[1] = majority(counts, 8, pending)
   } else {
     pair[0] >>>= 0
     pair[1] >>>= 0
@@ -129,8 +188,15 @@ function fingerprint(tokens, legacy) {
   return legacy ? binary(pair).slice(0, width) : pair
 }
 
+const binaryBytes = Array.from({ length: 256 }, (_, x) => x.toString(2).padStart(8, '0'))
+
+function binaryWord(x) {
+  return binaryBytes[x >>> 24] + binaryBytes[(x >>> 16) & 255] +
+    binaryBytes[(x >>> 8) & 255] + binaryBytes[x & 255]
+}
+
 function binary(pair) {
-  return pair[0].toString(2).padStart(32, '0') + pair[1].toString(2).padStart(32, '0')
+  return binaryWord(pair[0]) + binaryWord(pair[1])
 }
 
 /** @typedef {string | {text: string, weight: number}} Token */

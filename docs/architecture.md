@@ -32,6 +32,10 @@ The npm release [@biu/simhash 0.1.1](https://www.npmjs.com/package/@biu/simhash/
 
 ## Cost and state
 
-The original code expands every token to an array of signed votes and reduces these arrays with repeated allocation. The numeric implementation reuses two scratch words inside a call and a 64-element Float64Array for multiple features. The single-token path can invert, clear or return the word pair without allocating counters. Four adjacent votes share a loop iteration. Output formatting happens once. XOR and a parallel population count compute distance.
+The original code expands every token to an array of signed votes and reduces these arrays with repeated allocation. The numeric implementation reuses two scratch words inside a call. A single token can invert, clear or return the word pair without allocating counters. Partial input words wrap to 32 bits before mixing, even for long sequences of high UTF-16 code units.
+
+For v1 unit weights, the 64 one-bit counts fit in the 64 bytes of a 16-element Uint32Array for up to 255 tokens. Masking with `0x01010101` selects four bits at the same offset in four bytes. Adding that mask updates four independent counts at once. No byte can overflow within a block. For a single block of length `n`, adding `127 - floor(n / 2)` to each count sets its high bit exactly when the count exceeds half the votes. Ties remain zero.
+
+Before a block overflows, the algorithm adds `2 × ones - n` per bit to 64 Float64 counters and clears the byte counts. If a non-unit weight appears, it transfers the exact integer prefix first and processes every remaining feature in order. This preserves fractional rounding and cancellation. Legacy hashing always uses ordered votes. The upper bound on counter storage is 576 bytes per call, independent of input length, excluding array headers. Binary output uses a fixed table of 256 byte strings. XOR and a parallel population count compute distance.
 
 Scratch space is call-local, including across nested getters and tokenizers. No mutable caches or hidden configuration are involved. Batch operations check options once and retain output plus one tokenized document at a time. See [measurements](benchmarks.md) and [accuracy](accuracy.md).

@@ -9,7 +9,9 @@ Find near-duplicate articles, pages and text chunks in JavaScript. Compute a fin
 
 ## Measured performance
 
-The low-level hash uses two scratch words and at most 64 vote counters, independent of document size. Compatibility tests check 100,000 seeded inputs against both the npm release and pinned GitHub source.
+The low-level hash uses constant scratch space, independent of document size. Compatibility tests check 100,000 seeded inputs against both the npm release and pinned GitHub source.
+
+See the [64-bit comparison](docs/benchmarks.md#fixed-width-comparison) for the latest voting and formatting changes. The upstream comparison below records the earlier implementation at `5279938`.
 
 <!-- bench:start -->
 Measured on 2026-12-25 with Node v26.15.0 on Apple M2 Pro (darwin, arm64).
@@ -172,7 +174,7 @@ On [140 labeled pairs](docs/accuracy.md) built from 20 fictional English news br
 
 ## Optimization
 
-The core processes bits directly, uses a single-token shortcut and reuses a call-local Float64Array for votes. Packed comparisons use XOR and parallel bit counting. Numeric alignment preserves missing leading nibbles in legacy mode without allocating hex strings.
+The core skips counters for a single token. With unit weights it counts four votes per addition and combines blocks of 255 tokens. Other weights retain ordered floating-point addition. Packed comparisons use XOR and parallel bit counting. Numeric alignment preserves missing leading nibbles in legacy mode without allocating hex strings.
 
 ## Migration
 

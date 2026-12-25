@@ -386,7 +386,11 @@ The npm release [@biu/simhash 0.1.1](https://www.npmjs.com/package/@biu/simhash/
 
 ## Cost and state
 
-The original code expands every token to an array of signed votes and reduces these arrays with repeated allocation. The numeric implementation reuses two scratch words inside a call and a 64-element Float64Array for multiple features. The single-token path can invert, clear or return the word pair without allocating counters. Four adjacent votes share a loop iteration. Output formatting happens once. XOR and a parallel population count compute distance.
+The original code expands every token to an array of signed votes and reduces these arrays with repeated allocation. The numeric implementation reuses two scratch words inside a call. A single token can invert, clear or return the word pair without allocating counters. Partial input words wrap to 32 bits before mixing, even for long sequences of high UTF-16 code units.
+
+For v1 unit weights, the 64 one-bit counts fit in the 64 bytes of a 16-element Uint32Array for up to 255 tokens. Masking with `0x01010101` selects four bits at the same offset in four bytes. Adding that mask updates four independent counts at once. No byte can overflow within a block. For a single block of length `n`, adding `127 - floor(n / 2)` to each count sets its high bit exactly when the count exceeds half the votes. Ties remain zero.
+
+Before a block overflows, the algorithm adds `2 × ones - n` per bit to 64 Float64 counters and clears the byte counts. If a non-unit weight appears, it transfers the exact integer prefix first and processes every remaining feature in order. This preserves fractional rounding and cancellation. Legacy hashing always uses ordered votes. The upper bound on counter storage is 576 bytes per call, independent of input length, excluding array headers. Binary output uses a fixed table of 256 byte strings. XOR and a parallel population count compute distance.
 
 Scratch space is call-local, including across nested getters and tokenizers. No mutable caches or hidden configuration are involved. Batch operations check options once and retain output plus one tokenized document at a time. See [measurements](docs/benchmarks.md) and [accuracy](docs/accuracy.md).
 
@@ -569,6 +573,27 @@ of accuracy on other languages.
 
 The [README tables](README.md#measured-performance) come from [full.json](bench/reference/full.json). The full run and [memory samples](bench/reference/memory.json) started on a clean checkout of `5279938`. The [baseline](bench/reference/baseline.json) and [inner-loop trials](bench/reference/variants.json) were development measurements before that commit. The [individual latency run](bench/reference/latency.json) used the same production code during documentation work. Every snapshot records the revision and working tree status at launch. The package size in the full run predates the final documentation. Use `npm run test:package` for current tarball bytes.
 
+## Fixed-width comparison
+
+Run `node bench/compare64.js` in a checkout with the history of `55af3c0`. The script loads the previous and current core from source using the same module loader. It checks every output pair before timing, warms both versions on weighted, English and Unicode fixtures, then alternates measurement order across nine rounds. It writes JSON samples, CSV rates and a Markdown summary in `bench/results/compare64.*`.
+
+These [measurements](bench/reference/compare64.json) compare the same simhash64-v1 operations on Node 26.15.0, Apple M2 Pro, macOS arm64. Each value is the median of 12 per-dataset throughput ratios against `55af3c0`. The JSON records the working tree status and the exact Git blob of the measured core. Text input includes tokenization. Its feature count can differ from the size of the source fixture.
+
+| Features | Packed | Binary | Text to packed |
+| ---: | ---: | ---: | ---: |
+| 1 | 1.01× | 10.54× | 1.00× |
+| 10 | 2.36× | 2.89× | 1.63× |
+| 100 | 2.14× | 2.26× | 1.62× |
+| 1000 | 2.07× | 2.09× | 1.53× |
+| 10000 | 2.07× | 2.09× | 1.53× |
+| 100000 | 2.08× | 2.09× | 1.54× |
+
+The packed batch of 10,000 documents ran at 2.64× the previous rate.
+
+At 1,000 features the fractional-weight fixture reached 1.03× packed throughput. The long-token stress fixture reached 1.11×. A single packed token was essentially unchanged. Binary formatting benefits most on small documents. The stress workload runs last before the batch test, which makes the batch figure sensitive to V8 optimization history. Do not multiply these ratios by the earlier upstream results.
+
+The new unit-weight path counts four bits per addition. It transfers exact integer votes to ordered floating-point sums before a byte would overflow or a different weight appears. Partial lookup3 words wrap to 32 bits after each addition. This improved throughput after long UTF-16 inputs in local trials. V8 still reported some overflow deoptimizations during the mixed legacy and v1 profile. See the [algorithm notes](docs/architecture.md#cost-and-state).
+
 ## Reproduce
 
 Use the repository root with Git available. Install locked development dependencies with `npm ci --ignore-scripts --allow-remote=root`. npm 12 needs the direct remote allowance for the GitHub archive. The old CRC32 alternative declares Node 0.8 and npm 1, so a development install can emit an engine warning. It ran under Node 26 for this report. Consumers install no dependencies.
@@ -630,6 +655,6 @@ node --cpu-prof bench/baseline.js
 node --cpu-prof --trace-opt --trace-deopt bench/profile.js
 ```
 
-Upstream profiles concentrated in per-token bit expansion, array reduction and garbage collection. Numeric voting moved the largest cost into the vote loop. In the initial variant run, four-way unrolling reached 32.8 million word votes/s versus 29.3 million scalar and 25.3 million table-driven. The branch-based version reached 6.5 million. Parallel bit counting and byte lookup were close, so the core avoids the table. The sparse-bit loop lagged on random words.
+Upstream profiles concentrated in per-token bit expansion, array reduction and garbage collection. Numeric voting moved the largest cost into the vote loop. In the initial variant run, four-way unrolling reached 32.8 million word votes/s versus 29.3 million scalar and 25.3 million table-driven. The branch-based version reached 6.5 million. Parallel bit counting and byte lookup were close, so population counting uses arithmetic. The sparse-bit loop lagged on random words.
 
 V8 reported overflow, changing numeric representations and insufficient type feedback when switching workloads. Keeping intermediate words signed until serialization reduced heap growth in a follow-up check. Scratch arrays stay within each call to preserve reentrancy. A trial reusing only immediately repeated words sped up the repeated 100-token case by 26% but slowed unique and long features by about 3% and 4%. It was left out. A useful next experiment is faster long-string block reads with the existing unsigned and legacy vectors as constraints.
