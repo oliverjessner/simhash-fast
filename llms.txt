@@ -1,0 +1,23 @@
+# simhash-fast
+
+> Local JavaScript near-duplicate detection with a fixed-width 64-bit algorithm, legacy @biu support, TypeScript declarations and a JSONL CLI.
+
+Use hashText(text, { packed: true }) and hammingPacked(a, b) for new indexes. Keep simhash(tokens) and similarity(a, b) for existing @biu records. Never mix formats. Treat candidate matches as suggestions for review.
+
+## Interface
+
+- [API](docs/api.md)
+- [Examples](docs/examples.md)
+- [Agent integration](docs/agent-integration.md)
+- [CLI](docs/cli.md)
+- [Input schema](schemas/cli-input.json)
+- [Output schema](schemas/cli-output.json)
+
+## Decisions
+
+- [Specification and upstream audit](docs/architecture.md)
+- [Data migration](docs/migration.md)
+- [Accuracy and thresholds](docs/accuracy.md)
+- [Performance methodology](docs/benchmarks.md)
+- [Development](AGENTS.md)
+- [Combined reference](llms-full.txt)

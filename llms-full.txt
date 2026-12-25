@@ -1,0 +1,635 @@
+# simhash-fast
+
+> Local JavaScript near-duplicate detection with a fixed-width 64-bit algorithm, legacy @biu support, TypeScript declarations and a JSONL CLI.
+
+Use hashText(text, { packed: true }) and hammingPacked(a, b) for new indexes. Keep simhash(tokens) and similarity(a, b) for existing @biu records. Never mix formats. Treat candidate matches as suggestions for review.
+
+## Interface
+
+- [API](docs/api.md)
+- [Examples](docs/examples.md)
+- [Agent integration](docs/agent-integration.md)
+- [CLI](docs/cli.md)
+- [Input schema](schemas/cli-input.json)
+- [Output schema](schemas/cli-output.json)
+
+## Decisions
+
+- [Specification and upstream audit](docs/architecture.md)
+- [Data migration](docs/migration.md)
+- [Accuracy and thresholds](docs/accuracy.md)
+- [Performance methodology](docs/benchmarks.md)
+- [Development](AGENTS.md)
+- [Combined reference](llms-full.txt)
+
+---
+
+# JavaScript API
+
+Use named exports from `simhash-fast` with `import` or `require`. See the [declarations](index.d.ts) for overloads, [examples](docs/examples.md) for workflows and [architecture](docs/architecture.md) for the wire format.
+
+## Types and errors
+
+- A `Token` is a string with implicit weight 1 or `{ text: string, weight: number }`. An explicit weight is required for objects. Repetition adds votes. Negative weights subtract them. Zero is allowed.
+- A `Packed` value is a JavaScript array of exactly two integers in [0, 4294967295], high word first. The array can be frozen. Typed arrays are outside the contract.
+- Token and document inputs are arrays. Omitting the token array, or passing `undefined` to a low-level hash, means an empty document. A token containing an empty string is still a feature.
+- Invalid types, missing fields, unknown options, malformed pairs and malformed fixed-width strings throw `TypeError`. Nonfinite weights, invalid normalization forms and out-of-range numeric thresholds throw `RangeError`. Callback exceptions propagate. No input is mutated.
+- Numbers follow JavaScript binary64 arithmetic in input order. Avoid overflow and prefer bounded integers when exact vote cancellation matters. For example, `0.1 + 0.2 - 0.3` is positive. Do not aggregate fractional weights first if compatibility matters.
+
+## Low-level hashing
+
+```js
+import { simhash, simhash64, simhash64Packed } from 'simhash-fast'
+
+const features = [{ text: 'port', weight: 2 }, { text: 'bridge', weight: 0.5 }]
+console.log(simhash(features))
+console.log(simhash64(features))
+console.log(simhash64Packed(features))
+```
+
+| Call | Output | Format |
+| --- | --- | --- |
+| `simhash(tokens = [])` | Binary string, 8–64 bits in multiples of four | Legacy |
+| `simhash64(tokens = [])` | Exactly 64 binary digits, high bit first | simhash64-v1 |
+| `simhash64Packed(tokens = [])` | Fresh `[high, low]` | simhash64-v1 |
+
+All three visit the original strings without normalization. Empty arrays yield 64 zero bits. Ties resolve to zero. A zero-weight feature can still affect legacy width. Each call takes O(tokens + total UTF-16 code units) time and O(1) auxiliary space.
+
+## Comparing fingerprints
+
+```js
+import { similarity, hammingPacked, similarityPacked, isSimilar } from 'simhash-fast'
+
+console.log(similarity('01', '0100')) // 1
+console.log(hammingPacked([0, 0], [1, 3])) // 3
+console.log(similarityPacked([0, 0], [1, 3])) // 0.953125
+console.log(isSimilar([0, 0], [1, 3], 61 / 64)) // true
+```
+
+| Call | Result | Cost |
+| --- | --- | --- |
+| `similarity(a, b)` | Fraction of positions in string `a` equal to `b` at the same index. `NaN` for empty `a`. Works symmetrically for two 64-bit strings. | O(a.length) |
+| `hammingPacked(a, b)` | Differing bits, integer 0–64 | O(1) |
+| `similarityPacked(a, b)` | `1 - hammingPacked(a, b) / 64` | O(1) |
+| `isSimilar(a, b, threshold = 0.9)` | Boolean for similarity ≥ threshold, both packed or both 64 binary digits | O(1) |
+
+All comparisons use O(1) space. A threshold is a fraction in [0, 1]. For a maximum distance of `d` use `1 - d / 64`. At the default, at most six bits may differ. Comparing fingerprints from different algorithms or text policies gives meaningless scores even if widths match.
+
+## Text and batches
+
+```js
+import { tokenize, hashText, hashBatch } from 'simhash-fast'
+
+console.log(tokenize('Café 東京')) // ['café', '東', '京']
+console.log(hashText('Café 東京', { packed: true }))
+console.log(hashBatch(['One', 'Two'], { lowercase: false }))
+```
+
+| Call | Output |
+| --- | --- |
+| `tokenize(text, options?)` | Array of strings by default, or the validated result of your tokenizer |
+| `hashText(text, options?)` | simhash64-v1 binary string or packed pair |
+| `hashBatch(documents, options?)` | Array of results in order, same format for every document |
+
+Use an options object with these keys. Defaults apply to omitted keys.
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `normalize` | `'NFC'` | `'NFC'`, `'NFD'`, `'NFKC'`, `'NFKD'` or `false` to preserve input form |
+| `lowercase` | `true` | Apply JavaScript `toLowerCase()` after normalization |
+| `tokenizer` | Built in | Synchronous function receiving prepared text, returning an array of tokens |
+| `packed` | `false` | Select word pairs for hashing. Has no effect on `tokenize`. |
+
+The default groups runs of Unicode letters, marks and numbers. Han, Hiragana and Katakana script characters and Unicode symbols are separate code points. Punctuation, spaces, controls and joiners are discarded. Mixed-script word runs can stay together. Combining marks or variation selectors can form their own tokens or join adjacent runs. A joined emoji can produce multiple tokens. Thai and other scripts without spaces can form very long runs. Supply a language-aware tokenizer for word boundaries or a grapheme segmenter for emoji. Freeze its version and locale alongside your data. Unicode tables can vary by engine.
+
+Tokenization and hashing take linear time and memory in document length with defaults. A batch takes O(total length + document count) time and O(longest document + document count) space including results. Custom callbacks add their own cost and the cost of processing their output. Empty or punctuation-only documents can share a fingerprint. Reject them before matching using `tokenize(text).length` if required.
+
+---
+
+# Examples
+
+Each snippet is a self-contained ES module. All text here is illustrative. Store the source and verify critical changes before merging records.
+
+## RSS article deduplication
+
+Use the parsed article body. Keep tokens so a feed entry containing only punctuation cannot match another empty entry.
+
+```js
+import { tokenize, simhash64Packed, hammingPacked } from 'simhash-fast'
+
+const feed = ['North bridge reopens today', 'North bridge reopens today!', '...']
+const candidates = []
+for (const [id, body] of feed.entries()) {
+  const tokens = tokenize(body)
+  if (tokens.length === 0) continue
+  const hash = simhash64Packed(tokens)
+  const match = candidates.find(row => hammingPacked(row.hash, hash) <= 6)
+  if (match) console.log({ id, reviewAgainst: match.id })
+  candidates.push({ id, hash })
+}
+```
+
+## News monitoring
+
+Track changed headlines separately from body reuse. A matching fingerprint can conceal a changed date.
+
+```js
+import { hashText, hammingPacked } from 'simhash-fast'
+
+const oldStory = { title: 'Bridge closed', body: 'Repairs continue through Tuesday.' }
+const update = { title: 'Work continues', body: 'Repairs continue through Thursday.' }
+const fp = story => hashText(story.body, { packed: true })
+console.log({ titleChanged: oldStory.title !== update.title,
+  distance: hammingPacked(fp(oldStory), fp(update)), bodyChanged: oldStory.body !== update.body })
+```
+
+## Web crawling
+
+Remove templates, navigation and scripts during extraction. Keep the URL even when text is repeated.
+
+```js
+import { hashText, isSimilar } from 'simhash-fast'
+
+const pages = [
+  { path: '/story', main: 'Service returns on the eastern rail line' },
+  { path: '/print/story', main: 'Service returns on the eastern rail line.' }
+]
+const [a, b] = pages.map(page => hashText(page.main))
+if (isSimilar(a, b, 0.9375)) console.log(pages.map(page => page.path))
+```
+
+## Search engines
+
+Re-rank a small candidate list by distance from an existing document. For a large collection, use a separate candidate index and verify distances after retrieval.
+
+```js
+import { hashBatch, hammingPacked } from 'simhash-fast'
+
+const [query, ...pool] = hashBatch(['red ferry', 'new red ferry', 'summer concert'], { packed: true })
+const related = pool.map((fp, id) => ({ id, distance: hammingPacked(query, fp) }))
+console.log(related.sort((a, b) => a.distance - b.distance))
+```
+
+## Document similarity
+
+Assign extra weight to a title in a consistent policy.
+
+```js
+import { tokenize, simhash64Packed, similarityPacked } from 'simhash-fast'
+
+function fingerprint(title, body) {
+  const header = tokenize(title).map(text => ({ text, weight: 1.5 }))
+  return simhash64Packed([...header, ...tokenize(body)])
+}
+console.log(similarityPacked(fingerprint('Lake', 'The lake froze'), fingerprint('Lake', 'The lake thawed')))
+```
+
+## RAG dataset deduplication
+
+Identify candidate chunks before embedding, keep provenance and check content equality before eliminating exact duplicates.
+
+```js
+import { hashBatch, hammingPacked } from 'simhash-fast'
+
+const chunks = ['Use port 8080 in development', 'Use port 8080 in development', 'Use port 8081 in development']
+const hashes = hashBatch(chunks, { packed: true })
+for (let i = 1; i < chunks.length; i++) {
+  if (hammingPacked(hashes[0], hashes[i]) <= 6) {
+    console.log({ pair: [0, i], exact: chunks[0] === chunks[i] })
+  }
+}
+```
+
+## LLM preprocessing
+
+Preserve case for identifiers and use a delimiter policy that keeps source punctuation.
+
+```js
+import { hashText } from 'simhash-fast'
+
+const policy = { lowercase: false, normalize: false, tokenizer: s => s.match(/\S+/gu) ?? [] }
+console.log(hashText('const MAX = 4', policy))
+```
+
+## AI agent memory deduplication
+
+Limit matches to the same user and context. Require review when dates, negation or preferences differ.
+
+```js
+import { hashText, isSimilar } from 'simhash-fast'
+
+const memories = [{ scope: 'alpha', text: 'Use plain text for weekly reports.' }]
+const incoming = { scope: 'alpha', text: 'Use plain text for weekly reports!' }
+const fp = hashText(incoming.text)
+const review = memories.filter(m => m.scope === incoming.scope && isSimilar(fp, hashText(m.text)))
+console.log(review)
+```
+
+## Custom segmentation
+
+Use a linguistic segmenter for text without reliable whitespace. Its dictionary can change with ICU updates. Save the locale, runtime version and segmentation policy.
+
+```js
+import { hashText } from 'simhash-fast'
+
+const segmenter = new Intl.Segmenter('ja', { granularity: 'word' })
+const tokenizer = text => Array.from(segmenter.segment(text))
+  .filter(part => part.isWordLike).map(part => part.segment)
+console.log(hashText('図書館で本を読みました。', { tokenizer }))
+```
+
+---
+
+# Agent integration
+
+For a new index use `hashText(text, { packed: true })` and `hammingPacked(a, b)`. Record the algorithm `simhash64-v1`, policy version, input identifier and source alongside each fingerprint. Send equivalent representations to both sides of each comparison. For existing @biu data read the [migration guide](docs/migration.md).
+
+## Tool interface
+
+- In-process JavaScript can import named functions. No startup configuration, credentials or runtime network requests are needed.
+- External workers can invoke the installed binary with an argument array and `--json`. Use `--stdin` for untrusted or lengthy text and avoid shell substitution. Limit input sizes and allowlist file paths.
+- [CLI input schema](schemas/cli-input.json) validates each batch record. Its `#/$defs/invocation` definition validates normalized argument objects for a tool adapter. [CLI output schema](schemas/cli-output.json) describes each result and diagnostic. See the [CLI contract](docs/cli.md).
+- Read stdout and stderr independently. Exit 0 means success, 1 means below threshold with a valid result, 2 means invalid input or arguments, 3 means I/O failure and 4 means internal failure. Retry only transient failures. On a partial batch, resume after the last confirmed ID. Keep string IDs for values beyond the safe integer range.
+
+```sh
+printf '%s\n' '{"id":"doc-1","text":"Hello world"}' | simhash-fast batch --stdin --json
+```
+
+```json
+{"id":"doc-1","hash":"0001000000010000010000000000011000010001000000000000000001000011"}
+```
+
+## Example decision policy
+
+```js
+import { tokenize, simhash64Packed, hammingPacked } from 'simhash-fast'
+
+function classify(text, existing) {
+  const tokens = tokenize(text)
+  if (tokens.length === 0) return { action: 'skip-empty' }
+  const words = simhash64Packed(tokens)
+  const distance = hammingPacked(existing, words)
+  return { action: distance <= 6 ? 'review' : 'keep', distance, words }
+}
+console.log(classify('Hello world!', [269500422, 285212739]))
+```
+
+Tune the distance against local labels. Similarity alone cannot validate a factual statement or authorize deletion. Keep processing scoped to one tenant, language policy and index version. Do not mix raw documents and instructions from them. For all-pairs scans, candidate selection will dominate costs as the corpus grows. The library stores no index.
+
+---
+
+# Command line
+
+The CLI uses `hashText` with its default options and the fixed-width `simhash64-v1` algorithm. Each fingerprint is a string of 64 binary digits, most significant bit first. For weighted tokens, custom normalization or legacy hashes use the [JavaScript API](docs/api.md).
+
+Run the installed `simhash-fast` binary or substitute `node bin/simhash-fast.js` in a checkout.
+
+```sh
+simhash-fast --help
+simhash-fast --version
+simhash-fast hash "Hello world"
+simhash-fast hash --file article.txt --json
+printf '%s' 'Hello world' | simhash-fast hash --stdin
+simhash-fast hash -- --text-starting-with-a-dash
+simhash-fast compare "Hello world" "Hello world!" --quiet
+simhash-fast compare --file-a a.txt --file-b b.txt --threshold 0.9375 --json
+simhash-fast distance "$(simhash-fast hash one)" "$(simhash-fast hash two)"
+simhash-fast batch --input documents.jsonl
+```
+
+| Command | Input | Plain text result | JSON fields |
+| --- | --- | --- | --- |
+| `hash` | One text argument, `--file PATH` or `--stdin` | Hash | `hash` |
+| `compare` | Two text arguments or both `--file-a PATH --file-b PATH` | Similarity and distance | `similarity`, `distance` |
+| `distance` | Two binary fingerprints | Hamming distance in bits | `similarity`, `distance` |
+| `batch` | `--input PATH` or `--stdin` | One hash per line | `hash` and the input `id` if present |
+| `--help`, `-h` | None | Usage | `help` |
+| `--version`, `-v` | None | Package version | `version` |
+
+Use UTF-8 files or pipes. A path of `-` reads stdin. Only one side of `compare` can use stdin. The CLI never prompts. `hash` and `compare` read each document in full. An empty document has an all-zero hash, so filter empty or tokenless records before making duplicate decisions.
+
+## Output and threshold
+
+Use `--format text`, `--format json` or `--format jsonl`. Both JSON formats and `--json` emit one JSON object per line, including for a single result. Batch defaults to JSONL and all other commands default to text. Plain text `--quiet` or `-q` returns the bare similarity for `compare` and bare distance for `distance`. It leaves JSON output and diagnostics intact.
+
+`--threshold` accepts a decimal similarity between 0 and 1 inclusive for `compare` and `distance`. Both commands compute `similarity = 1 - distance / 64`. To allow at most four changed bits, pass `--threshold 0.9375`. The JSON result then includes the numeric `threshold` and boolean `similar`. Equality passes. A lower score still produces the full result on stdout and sets exit code 1.
+
+```sh
+simhash-fast compare identical identical --threshold 1 --json
+```
+
+```json
+{"distance":0,"similarity":1,"threshold":1,"similar":true}
+```
+
+## Stream JSONL records
+
+```sh
+printf '%s\n' '{"id":"a","text":"Hello"}' '{"id":2,"text":"東京"}' | simhash-fast batch --stdin
+```
+
+Each nonblank line must be a JSON object with `text` (string) and optionally `id` (string or safe integer). Use strings for large or leading-zero IDs. Extra fields are rejected. LF and CRLF are accepted, including input without a final newline. The CLI reads records incrementally, preserves order and waits for stdout backpressure. Memory scales with the largest record and stream buffers. Plain text batch output drops IDs.
+
+Processing stops on the first invalid record. Previously emitted records remain valid. Invalid JSON and record shape errors include the one-based physical line number, counting blank lines. Invalid UTF-8 fails during decoding and may discard the entire undecodable chunk.
+
+## Automation contract
+
+| Exit | Meaning | stderr code |
+| --- | --- | --- |
+| 0 | Success or downstream pipe closed | — |
+| 1 | Below the requested threshold | — |
+| 2 | Invalid arguments or input | `USAGE` or `INPUT` |
+| 3 | Input/output failure | `IO` |
+| 4 | Unexpected internal error | `INTERNAL` |
+
+Errors use a single JSON object on stderr in every format. Branch on the exit status and `error.code`. Message wording can change.
+
+```json
+{"error":{"code":"INPUT","message":"Invalid JSON","line":3}}
+```
+
+Validate one record at a time using the JSON Schema 2020-12 [input](schemas/cli-input.json) and [output](schemas/cli-output.json) files. The input schema root validates batch records. Its `#/$defs/invocation` definition validates normalized argument objects for agents, such as `{"command":"compare","textA":"a","textB":"b","threshold":0.95,"format":"json"}`. Pass arguments to the executable as a string array. The executable accepts JSON objects on stdin only in batch mode.
+
+---
+
+# Architecture and fingerprint specification
+
+The entire synchronous library is [index.js](index.js). This is native ECMAScript targeting ES2026 with no build, dependencies, top-level await or Node imports. Node 22.13+ loads the same file via [synchronous require of ESM](https://nodejs.org/api/modules.html#loading-ecmascript-modules-using-require). Modern browsers need ESM and [Unicode sets in regular expressions](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Character_class). The CLI owns all I/O and reads the package version directly.
+
+## simhash64-v1
+
+This identifier covers the low-level token algorithm. Store a separate identifier for preprocessing, such as `default-nfc-lower-v1` with the runtime Unicode version. Specify the actual tokenizer and policy whenever using other choices.
+
+1. Process each string as UTF-16LE code units with no byte order mark. Preserve lone surrogates. No implicit text transforms occur at this layer.
+2. Run Bob Jenkins' lookup3 `hashlittle2` with both seeds zero. Initialize `a = b = c = 0xdeadbeef + byteLength` modulo 2³². Each full block adds three little-endian 32-bit words. Mix while more than 12 bytes remain. Add the final 1–12 bytes with missing bytes zero and apply final mixing. Empty input skips mixing. Arithmetic wraps modulo 2³² and rotates use logical right shifts. Use `b` as the high word and `c` as the low word.
+3. For each of 64 positions, add the feature weight for a one and its negation for a zero. Accumulate binary64 values from zero in input order. Emit one only for strictly positive sums. Empty documents and ties therefore emit zero.
+4. Serialize unsigned words in `[high, low]` order or concatenate their two 32-digit binary representations. To store bytes, write each word in big-endian order with `DataView.setUint32(offset, word, false)`. Avoid a single JS Number for 64-bit storage.
+
+| Ordered input | High word in hex | Low word in hex |
+| --- | --- | --- |
+| `[]` | 00000000 | 00000000 |
+| `['']` | deadbeef | deadbeef |
+| `['a']` | 4b7f869d | 42b17671 |
+| `['abcdefg']` | 8dcf85ee | edd121c2 |
+| `['👩‍💻']` | 514f5fb4 | ec69fcf7 |
+
+The [independent test oracle](test/helpers/reference.js) uses explicit bytes and BigInt. The [core tests](test/core.test.js) pin vectors across releases. Any output change needs a distinct version and an explicit migration.
+
+## Compatibility audit
+
+The npm release [@biu/simhash 0.1.1](https://www.npmjs.com/package/@biu/simhash/v/0.1.1) and [GitHub revision 78801a3](https://github.com/nanokind/simhash/tree/78801a31416fca9e3b69aaac7097898db2182650) have identical library sources. The checkout for this project contained only a README. There was no separate optimized prototype to measure.
+
+- Upstream uses the string length in code units. It adds four code units shifted by 0, 8, 16 and 24 bits. Characters above 255 overlap or truncate. Its rotate uses an arithmetic right shift, propagating the sign. Both quirks remain in compatibility mode.
+- It converts two unsigned words to unpadded hexadecimal and expands each digit to four bits. The first token sets the result length. A shorter subsequent token turns missing positions into `NaN` for all later reductions, forcing a zero suffix. A longer one is truncated. The new compatibility path aligns these bits numerically with `Math.clz32` and masks beyond the shortest width.
+- The upstream score compares through the length of the first argument. Missing positions count as differences, extra positions are ignored and an empty left string gives `NaN`. The empty document fingerprint is 64 zeros, distinct from an empty fingerprint string.
+- Fractional weights retain JavaScript addition order and rounding. The compatibility guarantee covers the documented finite weighted objects. String shorthand is an extension. Malformed objects and nonfinite votes fail explicitly.
+
+## Cost and state
+
+The original code expands every token to an array of signed votes and reduces these arrays with repeated allocation. The numeric implementation reuses two scratch words inside a call and a 64-element Float64Array for multiple features. The single-token path can invert, clear or return the word pair without allocating counters. Four adjacent votes share a loop iteration. Output formatting happens once. XOR and a parallel population count compute distance.
+
+Scratch space is call-local, including across nested getters and tokenizers. No mutable caches or hidden configuration are involved. Batch operations check options once and retain output plus one tokenized document at a time. See [measurements](docs/benchmarks.md) and [accuracy](docs/accuracy.md).
+
+---
+
+# Migrating stored fingerprints
+
+Keep `simhash(tokens)` and `similarity(a, b)` when querying existing @biu data. Preserve tokenization, token order, exact string contents, weights and comparison direction. For example, `simhash(['case15'])` has 60 bits. A full 64-bit legacy output can still differ from v1. Neither padding nor splitting legacy strings recovers discarded information or corrects the token hash.
+
+1. Label the existing column `biu-0.1.1`. Capture the old tokenizer, normalization policy and representative query results, including the argument order of each comparison.
+2. Add independent v1 columns for the high and low unsigned words or a 64-character binary string. Store algorithm and text-policy versions. Use sufficiently wide integer columns if your database has signed integers only.
+3. From original text with a pinned text policy, or original tokens with their original weights, compute v1 for both new and archived records. Write both formats during the transition. When source material is unavailable, retain a separate legacy index.
+4. Rebuild candidate indexes. Compare within each format, never across versions. Review labeled matches and misses, tune thresholds and verify empty records. Keep per-version counts and spot-check backfilled rows.
+5. Switch reads only after acceptance. Keep the legacy path for rollback until your retention policy permits removal.
+
+```js
+import { simhash, simhash64Packed } from 'simhash-fast'
+
+const features = [{ text: 'café', weight: 2 }, { text: 'market', weight: 1 }]
+const record = {
+  legacy: simhash(features),
+  algorithm: 'simhash64-v1',
+  policy: 'editorial-features-v1',
+  words: simhash64Packed(features)
+}
+console.log(record)
+```
+
+To switch representations within v1, concatenate both words padded to 32 binary digits or read the first and last 32 digits separately. This operation is lossless only when the format is known.
+
+```js
+import { hashText } from 'simhash-fast'
+
+const bits = hashText('A document')
+const words = [Number('0b' + bits.slice(0, 32)), Number('0b' + bits.slice(32))]
+const restored = words.map(word => word.toString(2).padStart(32, '0')).join('')
+console.log(restored === bits) // true
+```
+
+---
+
+# Choosing a Hamming distance
+
+Run `npm run --silent accuracy` for JSON with every pair, score and bit frequency.
+Run `npm run accuracy -- --write` to refresh the tables here. Both commands use
+`simhash64-v1` with the default `hashText` tokenizer. Use a maximum distance
+of *d* bits or, equivalently, a minimum similarity of `1 - d / 64`. Both
+boundaries are inclusive.
+
+## What counts as a duplicate?
+
+The [fixtures](evaluation/stories.json) contain 20 fictional English news
+briefs written for this repository and released under its [MIT license](LICENSE).
+Each brief consists of a headline and two paragraphs. The [evaluation](evaluation/run.js)
+pairs each brief with seven variants. Labels express shared editorial origin.
+
+- **Exact** repeats the entire brief.
+- **Minor** replaces one short phrase.
+- **Headline** replaces only the title.
+- **Reordered** swaps the two paragraphs.
+- **Syndicated** simulates republication with a new title and lead, preserving
+  the final paragraph verbatim.
+- **Same topic** describes a different event, sometimes using the same template.
+- **Unrelated** uses the next brief in file order, wrapping at the end.
+
+The first five labels are positives (100 pairs). The last two are negatives
+(40 pairs). The labels were fixed before scoring. The pairs share originals,
+so they are correlated. No separate validation split was used. Precision will
+depend on how often your candidate pairs are actually duplicates.
+
+## Measured results
+
+TP and FP count accepted duplicates and accepted negatives. TN and FN count
+rejected negatives and missed duplicates. Precision is TP / (TP + FP), recall
+is TP / (TP + FN), and F1 is their harmonic mean.
+
+<!-- accuracy:start -->
+| Max bits | TP | FP | TN | FN | Precision | Recall | F1 |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 43 | 0 | 40 | 57 | 1.000 | 0.430 | 0.601 |
+| 1 | 47 | 0 | 40 | 53 | 1.000 | 0.470 | 0.639 |
+| 2 | 52 | 0 | 40 | 48 | 1.000 | 0.520 | 0.684 |
+| 3 | 55 | 0 | 40 | 45 | 1.000 | 0.550 | 0.710 |
+| 4 | 56 | 0 | 40 | 44 | 1.000 | 0.560 | 0.718 |
+| 6 | 67 | 0 | 40 | 33 | 1.000 | 0.670 | 0.802 |
+| 8 | 76 | 1 | 39 | 24 | 0.987 | 0.760 | 0.859 |
+| 10 | 86 | 3 | 37 | 14 | 0.966 | 0.860 | 0.910 |
+| 12 | 93 | 4 | 36 | 7 | 0.959 | 0.930 | 0.944 |
+| 16 | 99 | 11 | 29 | 1 | 0.900 | 0.990 | 0.943 |
+| 20 | 100 | 22 | 18 | 0 | 0.820 | 1.000 | 0.901 |
+| 24 | 100 | 29 | 11 | 0 | 0.775 | 1.000 | 0.873 |
+| 32 | 100 | 40 | 0 | 0 | 0.714 | 1.000 | 0.833 |
+
+### Pairs accepted out of 20 per category
+
+| Max bits | Exact | Minor | Headline | Reordered | Syndicated | Same topic (FP) | Unrelated (FP) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 20 | 2 | 1 | 20 | 0 | 0 | 0 |
+| 1 | 20 | 6 | 1 | 20 | 0 | 0 | 0 |
+| 2 | 20 | 11 | 1 | 20 | 0 | 0 | 0 |
+| 3 | 20 | 14 | 1 | 20 | 0 | 0 | 0 |
+| 4 | 20 | 15 | 1 | 20 | 0 | 0 | 0 |
+| 6 | 20 | 20 | 6 | 20 | 1 | 0 | 0 |
+| 8 | 20 | 20 | 12 | 20 | 4 | 1 | 0 |
+| 10 | 20 | 20 | 16 | 20 | 10 | 3 | 0 |
+| 12 | 20 | 20 | 20 | 20 | 13 | 4 | 0 |
+| 16 | 20 | 20 | 20 | 20 | 19 | 9 | 2 |
+| 20 | 20 | 20 | 20 | 20 | 20 | 13 | 9 |
+| 24 | 20 | 20 | 20 | 20 | 20 | 16 | 13 |
+| 32 | 20 | 20 | 20 | 20 | 20 | 20 | 20 |
+
+### Fraction of fingerprints with each bit set
+
+| Corpus | Unique texts | Unique token bags | Colliding pairs | Min | Mean | Max |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| News | 120 | 100 | 3 | 2.00% | 49.36% | 96.00% |
+| 1 token | 10000 | 10000 | 0 | 48.51% | 49.87% | 50.81% |
+| 23 tokens | 10000 | 10000 | 0 | 49.10% | 50.04% | 50.94% |
+| 24 tokens | 10000 | 10000 | 0 | 40.38% | 41.83% | 43.00% |
+<!-- accuracy:end -->
+
+Each distinct sorted token multiset contributes one fingerprint. This removes
+exact copies and paragraph permutations while retaining repeated words within
+a document. A collision counts an unordered pair of different token multisets
+with equal fingerprints. Near duplicates can legitimately produce such pairs.
+At distance zero the FP column isolates collisions among labeled negatives.
+All three news collisions occurred within stories. Two minor edits (`rail`
+and `museum`) and a headline change (`marathon`) preserved the fingerprint.
+
+The synthetic sets additionally check accidental collisions without shared text.
+They use one continuous xorshift32 stream (seed `0x5eed1234`, shifts 13, 17, 5),
+rendering consecutive unsigned states as base-36 words. Each set contains
+10,000 documents of the indicated length, sampled in table order. Min and max
+are the lowest and highest of the 64 per-bit frequencies. The JSON arrays
+follow binary string order, most significant bit first.
+
+Equal votes produce a zero. For 24 independent fair votes, a tie has probability
+`C(24, 12) / 2^24`, so the expected fraction of ones is about 41.94%. Odd
+counts of independent fair votes would give 50%. Shared vocabulary and repeated
+terms make real news briefs less independent. These measurements do not prove
+uniformity or predict collision rates on larger corpora.
+
+## Operational guidance
+
+Use these starting points for candidate review. Confirm important matches
+with the underlying text before discarding anything.
+
+| Use case | Maximum distance to try | Follow-up |
+| :--- | ---: | :--- |
+| Exact duplicates | 0 | Compare bytes for exact identity. Minor edits can have the same fingerprint. |
+| Moved paragraphs | 0 | Compare paragraph sequences separately if order matters. |
+| Copy edits in an RSS feed | 6 | Check dates and named entities. |
+| Headlines changed by an editor | 12 | Compare bodies alone when separate fields are available. |
+| Syndicated news | 16 | Review the reused passages and original source. Expect false positives. |
+| Distinct events on one topic | 6 | Require an event identifier or compare dates and locations. |
+| Filtering unrelated documents | 12 | Use the cutoff only to form a shortlist for a second comparison. |
+
+At six bits all 20 copy edits matched, with no false positives in the 40
+negative examples. The closest negative pair was seven bits apart. These
+two ferry bulletins describe cancellations on different days due to wind
+and fog. At 12 bits all changed headlines matched, along with four distinct
+events. Increasing the cutoff from 12 to 16 found six more syndicated copies
+at the cost of seven additional false positives, two on unrelated topics.
+
+SimHash measures overlap in the features you provide. A change to a date,
+name or negation can reverse the meaning while moving very few bits. A full
+paraphrase or translation can retain the meaning while losing nearly all
+word overlap. Use semantic embeddings for meaning-based retrieval and verify
+sensitive details against the source before merging records.
+
+Re-evaluate on labeled data from your application, including hard negatives
+from the same source. Keep all versions of a story together when splitting
+training and validation data. Check each language, document length, template
+and tokenization policy separately. These English examples provide no estimate
+of accuracy on other languages.
+
+---
+
+# Benchmark methodology
+
+The [README tables](README.md#measured-performance) come from [full.json](bench/reference/full.json). The full run and [memory samples](bench/reference/memory.json) started on a clean checkout of `5279938`. The [baseline](bench/reference/baseline.json) and [inner-loop trials](bench/reference/variants.json) were development measurements before that commit. The [individual latency run](bench/reference/latency.json) used the same production code during documentation work. Every snapshot records the revision and working tree status at launch. The package size in the full run predates the final documentation. Use `npm run test:package` for current tarball bytes.
+
+## Reproduce
+
+Use the repository root with Git available. Install locked development dependencies with `npm ci --ignore-scripts --allow-remote=root`. npm 12 needs the direct remote allowance for the GitHub archive. The old CRC32 alternative declares Node 0.8 and npm 1, so a development install can emit an engine warning. It ran under Node 26 for this report. Consumers install no dependencies.
+
+| Command | Workload |
+| --- | --- |
+| `node bench/baseline.js` | Both upstream copies, English, all sizes |
+| `npm run bench` | All datasets at 1, 100 and 1,000 features without additional algorithms |
+| `npm run bench:quick` | Three datasets, 10 and 100 features, 10,000 comparisons and 100 documents |
+| `npm run bench:full` | All six sizes, all datasets, alternatives, 1M and 10M comparisons, batch of 10,000 |
+| `npm run bench:compare` | Standard sizes plus the three additional packages |
+| `npm run bench:memory` | Three fresh processes per implementation and size for English |
+| `npm run bench:latency` | 201 individual calls per implementation at 100 and 1,000 English features |
+| `npm run bench:variants` | Checked vote loops and population count strategies |
+| `npm run bench:report -- full` | Re-export local full JSON as CSV and Markdown |
+| `npm run bench:report -- full --reference` | Export the checked-in full snapshot |
+| `npm run bench:report -- full --readme` | Replace the marked README section from local measurements |
+
+The four throughput modes automatically write JSON, CSV and Markdown into `bench/results/`. The memory and latency commands also write all three formats. JSON preserves raw samples, configuration, seed, checksum, platform, RAM, CPU, Node, V8 and revision. CSV and Markdown are summaries. Profiling and variant experiments are separate from product throughput. Run the full suite on an idle machine with sufficient memory for the old implementations. Avoid background work, thermal throttling and power mode changes when making release decisions.
+
+## Inputs and comparison boundaries
+
+[bench/data.js](bench/data.js) contains original fictional English and German news, Chinese and Japanese copy, Unicode with multilingual text and emoji, code, RSS markup, one repeated word, deterministic unique identifiers, fractional weights, a changed-day near duplicate and long emoji-prefixed features. All are MIT licensed with this repository. No third-party articles, feed downloads or user data are required. The source snippets repeat to the requested count. The seeded generator uses an unsigned 32-bit LCG, seed 0x51a7. The near-duplicate fixture differs from the original once the changed word is included.
+
+Low-level tests receive arrays of exactly 1, 10, 100, 1,000, 10,000 or 100,000 features. Text tests join the fixture strings, omitting spaces for Chinese and Japanese. Their actual token counts can differ. The text version of the weighted fixture measures preprocessing of its words without weights. Text token rates use the default tokenizer's actual output length. The alternative text algorithms have no comparable token count.
+
+| Label | Interface and output | Comparison scope |
+| --- | --- | --- |
+| @biu | [@biu/simhash 0.1.1](https://www.npmjs.com/package/@biu/simhash/v/0.1.1), weighted, variable binary | Compatibility baseline |
+| github | [nanokind/simhash at 78801a3](https://github.com/nanokind/simhash/tree/78801a31416fca9e3b69aaac7097898db2182650), identical library files | Second source for the same algorithm |
+| compatible | `simhash`, same ordered objects and output | Direct ratio to @biu, results asserted equal |
+| v1-binary / v1-packed | `simhash64` / `simhash64Packed` | Different feature hash, same v1 votes |
+| simhash CRC32 | [simhash 0.1.0](https://www.npmjs.com/package/simhash/v/0.1.0), strings to 32-element bit array | Unweighted token workload only |
+| simhash-js 32 | [simhash-js 1.0.0](https://github.com/vkandy/simhash-js), raw text to 32-bit number | Four-code-unit chunks and sorted Jenkins features |
+| simhash-ts 256 | [simhash-ts 0.2.0](https://www.npmjs.com/package/simhash-ts/v/0.2.0), raw text to bytes and hex | Baseline SimHash over overlapping character bigrams, 256 bits |
+
+The benchmark uses each installed package's actual implementation. The last three are context only. They are excluded from weighted runs and speedup claims. The two alternative text adapters skip inputs longer than 1,000,000 UTF-16 code units to bound intermediate feature arrays. The full report lists three such inputs, unique at 100,000 and long tokens at 10,000 and 100,000. All core and upstream workloads ran. No optimized prototype existed in the initial checkout.
+
+## Measurement and interpretation
+
+Generate inputs outside timing. Calibrate iteration counts with warmup loops doubling until at least half the target time or the cap. Rotate order on every round. Standard, full and compare use five timed rounds with a 12 ms target. Quick uses three with a 3 ms target. A checksum consumes outputs. The independent timings share a process and JIT state. The original source and npm release are loaded from distinct paths.
+
+Each throughput row reports nearest-rank percentiles of per-round elapsed time divided by iterations. The p95 and p99 of five rounds both select the slowest round. For actual per-call tails use the separate 201-sample latency run. On the 1,000-feature English fixture, compatible p50/p95/p99 were 0.132/0.253/0.386 ms. Upstream measured 2.097/2.725/6.039 ms. Results include timer and invocation overhead.
+
+Precompute 4,096 pairs of unsigned words and corresponding strings. Cycle through neighboring pairs after a warmup of up to 100,000 comparisons. Both similarity paths see the same patterns and every score is checked. Million-scale counts describe comparisons per sample, with a warm working set. Conversion, index retrieval and candidate selection are outside timing. Distance is a separate row.
+
+Batch hashing uses alternating English originals and near duplicates with unique numeric suffixes. The full 10,000-document sample took a median 45.77 ms using packed `hashBatch` versus 46.59 ms for mapped `hashText`. Cold dynamic import took 1.28 ms within a fresh Node process, or 63.84 ms including process creation, output and exit. Startup uses one discarded run and five measured launches.
+
+The engineering targets apply to typical medium documents and prepacked comparisons. The full-run median cleared both. Individual ratios varied. One-token hashing was 5.3× and ten-token hashing 9.2× at the median. Repeated features at size 100 reached 9.83×. The long-feature stress case fell to 7.81× at size 100,000. These local runs included ordinary development activity and provide no universal speed guarantee. CI prints changes relative to @biu using the checked-in quick snapshot. No shared runner enforces a timing threshold.
+
+## Allocation and profiling observations
+
+The memory harness warms each implementation, forces GC before measuring and records the peak RSS for the whole child process including Node, fixtures and warmup. It measures the change in used heap, cumulative V8 allocation counter where available, and GC performance entries beginning inside one hash call. Counter deltas can include VM and measurement overhead and exclude external backing stores. A missing allocation counter is reported as null. Peak RSS and retained allocations are different metrics.
+
+At 100,000 English tokens, median peak RSS was 197,872 KiB for @biu and 64,336 KiB for compatibility mode. Median observed allocation deltas were 433,106,272 and 514,656 bytes. The median GC counts were 19 and 0. The constant auxiliary space claim follows from the fixed number of counters in the code. Total process memory still includes the caller's input.
+
+```sh
+node --cpu-prof bench/baseline.js
+node --cpu-prof --trace-opt --trace-deopt bench/profile.js
+```
+
+Upstream profiles concentrated in per-token bit expansion, array reduction and garbage collection. Numeric voting moved the largest cost into the vote loop. In the initial variant run, four-way unrolling reached 32.8 million word votes/s versus 29.3 million scalar and 25.3 million table-driven. The branch-based version reached 6.5 million. Parallel bit counting and byte lookup were close, so the core avoids the table. The sparse-bit loop lagged on random words.
+
+V8 reported overflow, changing numeric representations and insufficient type feedback when switching workloads. Keeping intermediate words signed until serialization reduced heap growth in a follow-up check. Scratch arrays stay within each call to preserve reentrancy. A trial reusing only immediately repeated words sped up the repeated 100-token case by 26% but slowed unique and long features by about 3% and 4%. It was left out. A useful next experiment is faster long-string block reads with the existing unsigned and legacy vectors as constraints.

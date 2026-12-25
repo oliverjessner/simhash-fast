@@ -1,0 +1,1178 @@
+{
+  "metadata": {
+    "date": "2026-12-25T18:24:08.709Z",
+    "commit": "52799382500467b0432eec98e7fa70b3ed442ac2",
+    "dirty": true,
+    "cpu": "Apple M2 Pro",
+    "arch": "arm64",
+    "os": "darwin",
+    "release": "27.2.0",
+    "ram": 34359738368,
+    "node": "v26.15.0",
+    "v8": "14.6.202.34-node.58",
+    "config": {
+      "mode": "quick",
+      "rounds": 3,
+      "targetMs": 3,
+      "datasets": [
+        "english",
+        "unicode",
+        "weighted"
+      ],
+      "sizes": [
+        10,
+        100
+      ],
+      "comparisons": [
+        10000
+      ],
+      "batch": 100,
+      "alternatives": true,
+      "maxAlternativeChars": 1000000
+    },
+    "seed": 20903,
+    "checksum": 437094384.75
+  },
+  "rows": [
+    {
+      "dataset": "english",
+      "size": 10,
+      "operation": "hash",
+      "name": "@biu",
+      "count": 64,
+      "medianMs": 0.021721359375000304,
+      "p95Ms": 0.021931640625000526,
+      "p99Ms": 0.021931640625000526,
+      "samples": [
+        0.021721359375000304,
+        0.021931640625000526,
+        0.02031054687499978
+      ],
+      "ops": 46037.634327385924,
+      "tokensPerSecond": 460376.34327385924,
+      "documentsPerSecond": 46037.634327385924
+    },
+    {
+      "dataset": "english",
+      "size": 10,
+      "operation": "hash",
+      "name": "github",
+      "count": 128,
+      "medianMs": 0.020594406250000308,
+      "p95Ms": 0.021526687499999753,
+      "p99Ms": 0.021526687499999753,
+      "samples": [
+        0.021526687499999753,
+        0.020202796874999596,
+        0.020594406250000308
+      ],
+      "ops": 48556.874515378906,
+      "tokensPerSecond": 485568.74515378906,
+      "documentsPerSecond": 48556.874515378906
+    },
+    {
+      "dataset": "english",
+      "size": 10,
+      "operation": "hash",
+      "name": "compatible",
+      "count": 1024,
+      "medianMs": 0.001662231445312523,
+      "p95Ms": 0.0016635332031250116,
+      "p99Ms": 0.0016635332031250116,
+      "samples": [
+        0.001662231445312523,
+        0.0016635332031250116,
+        0.0015856523437499659
+      ],
+      "ops": 601600.9400014604,
+      "tokensPerSecond": 6016009.4000146035,
+      "documentsPerSecond": 601600.9400014604
+    },
+    {
+      "dataset": "english",
+      "size": 10,
+      "operation": "hash",
+      "name": "v1-binary",
+      "count": 1024,
+      "medianMs": 0.0016560458984375415,
+      "p95Ms": 0.0017268476562500301,
+      "p99Ms": 0.0017268476562500301,
+      "samples": [
+        0.0016560458984375415,
+        0.0017268476562500301,
+        0.0016232099609375106
+      ],
+      "ops": 603847.997778013,
+      "tokensPerSecond": 6038479.97778013,
+      "documentsPerSecond": 603847.997778013
+    },
+    {
+      "dataset": "english",
+      "size": 10,
+      "operation": "hash",
+      "name": "v1-packed",
+      "count": 1024,
+      "medianMs": 0.0013366699218749778,
+      "p95Ms": 0.0013485107421875031,
+      "p99Ms": 0.0013485107421875031,
+      "samples": [
+        0.0013303222656250169,
+        0.0013366699218749778,
+        0.0013485107421875031
+      ],
+      "ops": 748127.853881291,
+      "tokensPerSecond": 7481278.53881291,
+      "documentsPerSecond": 748127.853881291
+    },
+    {
+      "dataset": "english",
+      "size": 10,
+      "operation": "tokenize",
+      "name": "default",
+      "count": 4096,
+      "medianMs": 0.0004205017089843749,
+      "p95Ms": 0.0004260354003906147,
+      "p99Ms": 0.0004260354003906147,
+      "samples": [
+        0.000406962158203128,
+        0.0004205017089843749,
+        0.0004260354003906147
+      ],
+      "ops": 2378111.6191305616,
+      "tokensPerSecond": 23781116.191305615,
+      "documentsPerSecond": 2378111.6191305616
+    },
+    {
+      "dataset": "english",
+      "size": 10,
+      "operation": "text",
+      "name": "v1-default",
+      "count": 1024,
+      "medianMs": 0.001992024414062543,
+      "p95Ms": 0.002111206054687509,
+      "p99Ms": 0.002111206054687509,
+      "samples": [
+        0.002111206054687509,
+        0.001992024414062543,
+        0.00197428417968748
+      ],
+      "ops": 502001.8795656202,
+      "tokensPerSecond": 5020018.795656202,
+      "documentsPerSecond": 502001.8795656202
+    },
+    {
+      "dataset": "english",
+      "size": 10,
+      "operation": "alt-tokens",
+      "name": "simhash CRC32",
+      "count": 256,
+      "medianMs": 0.009862957031250064,
+      "p95Ms": 0.01096289062500011,
+      "p99Ms": 0.01096289062500011,
+      "samples": [
+        0.01096289062500011,
+        0.009862957031250064,
+        0.001384925781249935
+      ],
+      "ops": 101389.47141628749,
+      "tokensPerSecond": 1013894.7141628749,
+      "documentsPerSecond": 101389.47141628749
+    },
+    {
+      "dataset": "english",
+      "size": 10,
+      "operation": "alt-text",
+      "name": "simhash-js 32",
+      "count": 64,
+      "medianMs": 0.03346549999999926,
+      "p95Ms": 0.03353842187499989,
+      "p99Ms": 0.03353842187499989,
+      "samples": [
+        0.03353842187499989,
+        0.03346549999999926,
+        0.031580078124999744
+      ],
+      "ops": 29881.51977409637,
+      "tokensPerSecond": null,
+      "documentsPerSecond": 29881.51977409637
+    },
+    {
+      "dataset": "english",
+      "size": 10,
+      "operation": "alt-text",
+      "name": "simhash-ts 256",
+      "count": 1,
+      "medianMs": 0.33129100000002154,
+      "p95Ms": 0.3573339999999803,
+      "p99Ms": 0.3573339999999803,
+      "samples": [
+        0.33129100000002154,
+        0.2797920000000431,
+        0.3573339999999803
+      ],
+      "ops": 3018.494314665762,
+      "tokensPerSecond": null,
+      "documentsPerSecond": 3018.494314665762
+    },
+    {
+      "dataset": "english",
+      "size": 100,
+      "operation": "hash",
+      "name": "@biu",
+      "count": 8,
+      "medianMs": 0.2315312499999962,
+      "p95Ms": 0.25217187500000193,
+      "p99Ms": 0.25217187500000193,
+      "samples": [
+        0.2315312499999962,
+        0.25217187500000193,
+        0.21701037500000098
+      ],
+      "ops": 4319.071399649147,
+      "tokensPerSecond": 431907.13996491465,
+      "documentsPerSecond": 4319.071399649147
+    },
+    {
+      "dataset": "english",
+      "size": 100,
+      "operation": "hash",
+      "name": "github",
+      "count": 8,
+      "medianMs": 0.2204166249999986,
+      "p95Ms": 0.2450572500000021,
+      "p99Ms": 0.2450572500000021,
+      "samples": [
+        0.21971349999999745,
+        0.2450572500000021,
+        0.2204166249999986
+      ],
+      "ops": 4536.862861410777,
+      "tokensPerSecond": 453686.28614107776,
+      "documentsPerSecond": 4536.862861410777
+    },
+    {
+      "dataset": "english",
+      "size": 100,
+      "operation": "hash",
+      "name": "compatible",
+      "count": 128,
+      "medianMs": 0.014080078125000117,
+      "p95Ms": 0.014742515625000063,
+      "p99Ms": 0.014742515625000063,
+      "samples": [
+        0.014742515625000063,
+        0.013750976562500128,
+        0.014080078125000117
+      ],
+      "ops": 71022.33319461724,
+      "tokensPerSecond": 7102233.319461724,
+      "documentsPerSecond": 71022.33319461724
+    },
+    {
+      "dataset": "english",
+      "size": 100,
+      "operation": "hash",
+      "name": "v1-binary",
+      "count": 128,
+      "medianMs": 0.013473632812500025,
+      "p95Ms": 0.014259437499999805,
+      "p99Ms": 0.014259437499999805,
+      "samples": [
+        0.014259437499999805,
+        0.013473632812500025,
+        0.012445640625000198
+      ],
+      "ops": 74219.03312314258,
+      "tokensPerSecond": 7421903.312314258,
+      "documentsPerSecond": 74219.03312314258
+    },
+    {
+      "dataset": "english",
+      "size": 100,
+      "operation": "hash",
+      "name": "v1-packed",
+      "count": 128,
+      "medianMs": 0.012483726562500408,
+      "p95Ms": 0.012692062500000212,
+      "p99Ms": 0.012692062500000212,
+      "samples": [
+        0.012095374999999908,
+        0.012692062500000212,
+        0.012483726562500408
+      ],
+      "ops": 80104.28576703033,
+      "tokensPerSecond": 8010428.576703033,
+      "documentsPerSecond": 80104.28576703033
+    },
+    {
+      "dataset": "english",
+      "size": 100,
+      "operation": "tokenize",
+      "name": "default",
+      "count": 512,
+      "medianMs": 0.003108316406249978,
+      "p95Ms": 0.0032085781249999723,
+      "p99Ms": 0.0032085781249999723,
+      "samples": [
+        0.0029841308593749893,
+        0.0032085781249999723,
+        0.003108316406249978
+      ],
+      "ops": 321717.5696751052,
+      "tokensPerSecond": 32171756.96751052,
+      "documentsPerSecond": 321717.5696751052
+    },
+    {
+      "dataset": "english",
+      "size": 100,
+      "operation": "text",
+      "name": "v1-default",
+      "count": 128,
+      "medianMs": 0.016588867187500078,
+      "p95Ms": 0.017697914062499986,
+      "p99Ms": 0.017697914062499986,
+      "samples": [
+        0.016588867187500078,
+        0.017697914062499986,
+        0.015972984375000276
+      ],
+      "ops": 60281.391652439816,
+      "tokensPerSecond": 6028139.165243981,
+      "documentsPerSecond": 60281.391652439816
+    },
+    {
+      "dataset": "english",
+      "size": 100,
+      "operation": "alt-tokens",
+      "name": "simhash CRC32",
+      "count": 256,
+      "medianMs": 0.01035188671874998,
+      "p95Ms": 0.010975425781249992,
+      "p99Ms": 0.010975425781249992,
+      "samples": [
+        0.010975425781249992,
+        0.01035188671874998,
+        0.010061847656250178
+      ],
+      "ops": 96600.747976573,
+      "tokensPerSecond": 9660074.7976573,
+      "documentsPerSecond": 96600.747976573
+    },
+    {
+      "dataset": "english",
+      "size": 100,
+      "operation": "alt-text",
+      "name": "simhash-js 32",
+      "count": 32,
+      "medianMs": 0.08130599999999966,
+      "p95Ms": 0.08195312500000007,
+      "p99Ms": 0.08195312500000007,
+      "samples": [
+        0.08195312500000007,
+        0.07741928125000008,
+        0.08130599999999966
+      ],
+      "ops": 12299.21531006327,
+      "tokensPerSecond": null,
+      "documentsPerSecond": 12299.21531006327
+    },
+    {
+      "dataset": "english",
+      "size": 100,
+      "operation": "alt-text",
+      "name": "simhash-ts 256",
+      "count": 1,
+      "medianMs": 2.900332999999989,
+      "p95Ms": 3.0657079999999723,
+      "p99Ms": 3.0657079999999723,
+      "samples": [
+        2.1639170000000263,
+        3.0657079999999723,
+        2.900332999999989
+      ],
+      "ops": 344.78799503367503,
+      "tokensPerSecond": null,
+      "documentsPerSecond": 344.78799503367503
+    },
+    {
+      "dataset": "unicode",
+      "size": 10,
+      "operation": "hash",
+      "name": "@biu",
+      "count": 128,
+      "medianMs": 0.021091796874999957,
+      "p95Ms": 0.0213027343750003,
+      "p99Ms": 0.0213027343750003,
+      "samples": [
+        0.0213027343750003,
+        0.020820632812499795,
+        0.021091796874999957
+      ],
+      "ops": 47411.797388647195,
+      "tokensPerSecond": 474117.97388647194,
+      "documentsPerSecond": 47411.797388647195
+    },
+    {
+      "dataset": "unicode",
+      "size": 10,
+      "operation": "hash",
+      "name": "github",
+      "count": 128,
+      "medianMs": 0.021202476562500294,
+      "p95Ms": 0.022467773437500504,
+      "p99Ms": 0.022467773437500504,
+      "samples": [
+        0.022467773437500504,
+        0.021202476562500294,
+        0.02079687500000027
+      ],
+      "ops": 47164.301634868796,
+      "tokensPerSecond": 471643.01634868793,
+      "documentsPerSecond": 47164.301634868796
+    },
+    {
+      "dataset": "unicode",
+      "size": 10,
+      "operation": "hash",
+      "name": "compatible",
+      "count": 1024,
+      "medianMs": 0.00266251660156247,
+      "p95Ms": 0.0026901445312499384,
+      "p99Ms": 0.0026901445312499384,
+      "samples": [
+        0.0026901445312499384,
+        0.00266251660156247,
+        0.002486328124999937
+      ],
+      "ops": 375584.51256723073,
+      "tokensPerSecond": 3755845.1256723073,
+      "documentsPerSecond": 375584.51256723073
+    },
+    {
+      "dataset": "unicode",
+      "size": 10,
+      "operation": "hash",
+      "name": "v1-binary",
+      "count": 1024,
+      "medianMs": 0.0019080410156250283,
+      "p95Ms": 0.0020207519531250107,
+      "p99Ms": 0.0020207519531250107,
+      "samples": [
+        0.0019080410156250283,
+        0.0020207519531250107,
+        0.001903686523437531
+      ],
+      "ops": 524097.74832456844,
+      "tokensPerSecond": 5240977.483245685,
+      "documentsPerSecond": 524097.74832456844
+    },
+    {
+      "dataset": "unicode",
+      "size": 10,
+      "operation": "hash",
+      "name": "v1-packed",
+      "count": 1024,
+      "medianMs": 0.001374592773437433,
+      "p95Ms": 0.001428018554687549,
+      "p99Ms": 0.001428018554687549,
+      "samples": [
+        0.001371459960937571,
+        0.001374592773437433,
+        0.001428018554687549
+      ],
+      "ops": 727488.1836453339,
+      "tokensPerSecond": 7274881.836453339,
+      "documentsPerSecond": 727488.1836453339
+    },
+    {
+      "dataset": "unicode",
+      "size": 10,
+      "operation": "tokenize",
+      "name": "default",
+      "count": 2048,
+      "medianMs": 0.0010547890625000056,
+      "p95Ms": 0.0010984497070312127,
+      "p99Ms": 0.0010984497070312127,
+      "samples": [
+        0.0010528159179687413,
+        0.0010984497070312127,
+        0.0010547890625000056
+      ],
+      "ops": 948056.8537844453,
+      "tokensPerSecond": 12324739.09919779,
+      "documentsPerSecond": 948056.8537844453
+    },
+    {
+      "dataset": "unicode",
+      "size": 10,
+      "operation": "text",
+      "name": "v1-default",
+      "count": 512,
+      "medianMs": 0.003702310546874976,
+      "p95Ms": 0.0037255859375000533,
+      "p99Ms": 0.0037255859375000533,
+      "samples": [
+        0.0034399414062500355,
+        0.003702310546874976,
+        0.0037255859375000533
+      ],
+      "ops": 270101.5993496477,
+      "tokensPerSecond": 3511320.79154542,
+      "documentsPerSecond": 270101.5993496477
+    },
+    {
+      "dataset": "unicode",
+      "size": 10,
+      "operation": "alt-tokens",
+      "name": "simhash CRC32",
+      "count": 1024,
+      "medianMs": 0.0015885419921874977,
+      "p95Ms": 0.0016217861328124972,
+      "p99Ms": 0.0016217861328124972,
+      "samples": [
+        0.0016217861328124972,
+        0.0015885419921874977,
+        0.0015520830078125103
+      ],
+      "ops": 629508.0677237575,
+      "tokensPerSecond": 6295080.677237575,
+      "documentsPerSecond": 629508.0677237575
+    },
+    {
+      "dataset": "unicode",
+      "size": 10,
+      "operation": "alt-text",
+      "name": "simhash-js 32",
+      "count": 64,
+      "medianMs": 0.031457031249999545,
+      "p95Ms": 0.032003265625000665,
+      "p99Ms": 0.032003265625000665,
+      "samples": [
+        0.03086914062500057,
+        0.031457031249999545,
+        0.032003265625000665
+      ],
+      "ops": 31789.395256426636,
+      "tokensPerSecond": null,
+      "documentsPerSecond": 31789.395256426636
+    },
+    {
+      "dataset": "unicode",
+      "size": 10,
+      "operation": "alt-text",
+      "name": "simhash-ts 256",
+      "count": 8,
+      "medianMs": 0.1287083750000022,
+      "p95Ms": 0.15495837499999254,
+      "p99Ms": 0.15495837499999254,
+      "samples": [
+        0.1287083750000022,
+        0.15495837499999254,
+        0.12645837500001278
+      ],
+      "ops": 7769.502178859634,
+      "tokensPerSecond": null,
+      "documentsPerSecond": 7769.502178859634
+    },
+    {
+      "dataset": "unicode",
+      "size": 100,
+      "operation": "hash",
+      "name": "@biu",
+      "count": 8,
+      "medianMs": 0.2145416249999954,
+      "p95Ms": 0.2163125000000008,
+      "p99Ms": 0.2163125000000008,
+      "samples": [
+        0.20948437499998818,
+        0.2163125000000008,
+        0.2145416249999954
+      ],
+      "ops": 4661.100147815238,
+      "tokensPerSecond": 466110.01478152385,
+      "documentsPerSecond": 4661.100147815238
+    },
+    {
+      "dataset": "unicode",
+      "size": 100,
+      "operation": "hash",
+      "name": "github",
+      "count": 8,
+      "medianMs": 0.22225525000000346,
+      "p95Ms": 0.22322912499998893,
+      "p99Ms": 0.22322912499998893,
+      "samples": [
+        0.21229162500000598,
+        0.22225525000000346,
+        0.22322912499998893
+      ],
+      "ops": 4499.331286887416,
+      "tokensPerSecond": 449933.12868874165,
+      "documentsPerSecond": 4499.331286887416
+    },
+    {
+      "dataset": "unicode",
+      "size": 100,
+      "operation": "hash",
+      "name": "compatible",
+      "count": 128,
+      "medianMs": 0.015569015625000127,
+      "p95Ms": 0.0177011718750002,
+      "p99Ms": 0.0177011718750002,
+      "samples": [
+        0.0177011718750002,
+        0.015569015625000127,
+        0.014503906250000753
+      ],
+      "ops": 64230.13657936334,
+      "tokensPerSecond": 6423013.657936334,
+      "documentsPerSecond": 64230.13657936334
+    },
+    {
+      "dataset": "unicode",
+      "size": 100,
+      "operation": "hash",
+      "name": "v1-binary",
+      "count": 128,
+      "medianMs": 0.013035484375000017,
+      "p95Ms": 0.01312467968749953,
+      "p99Ms": 0.01312467968749953,
+      "samples": [
+        0.013035484375000017,
+        0.01312467968749953,
+        0.01295638281249989
+      ],
+      "ops": 76713.68176527761,
+      "tokensPerSecond": 7671368.176527761,
+      "documentsPerSecond": 76713.68176527761
+    },
+    {
+      "dataset": "unicode",
+      "size": 100,
+      "operation": "hash",
+      "name": "v1-packed",
+      "count": 128,
+      "medianMs": 0.012317710937499449,
+      "p95Ms": 0.012625648437500026,
+      "p99Ms": 0.012625648437500026,
+      "samples": [
+        0.012317710937499449,
+        0.012625648437500026,
+        0.011812171875000388
+      ],
+      "ops": 81183.91518310824,
+      "tokensPerSecond": 8118391.518310824,
+      "documentsPerSecond": 81183.91518310824
+    },
+    {
+      "dataset": "unicode",
+      "size": 100,
+      "operation": "tokenize",
+      "name": "default",
+      "count": 256,
+      "medianMs": 0.008615070312500084,
+      "p95Ms": 0.008627441406249936,
+      "p99Ms": 0.008627441406249936,
+      "samples": [
+        0.008615070312500084,
+        0.008099449218750276,
+        0.008627441406249936
+      ],
+      "ops": 116075.66319558001,
+      "tokensPerSecond": 14741609.225838661,
+      "documentsPerSecond": 116075.66319558001
+    },
+    {
+      "dataset": "unicode",
+      "size": 100,
+      "operation": "text",
+      "name": "v1-default",
+      "count": 128,
+      "medianMs": 0.024363609375000372,
+      "p95Ms": 0.025828781250000432,
+      "p99Ms": 0.025828781250000432,
+      "samples": [
+        0.024363609375000372,
+        0.025828781250000432,
+        0.02403320312500057
+      ],
+      "ops": 41044.821586497164,
+      "tokensPerSecond": 5212692.34148514,
+      "documentsPerSecond": 41044.821586497164
+    },
+    {
+      "dataset": "unicode",
+      "size": 100,
+      "operation": "alt-tokens",
+      "name": "simhash CRC32",
+      "count": 128,
+      "medianMs": 0.014660156249999723,
+      "p95Ms": 0.014789062500000227,
+      "p99Ms": 0.014789062500000227,
+      "samples": [
+        0.01400781250000005,
+        0.014660156249999723,
+        0.014789062500000227
+      ],
+      "ops": 68212.0969890767,
+      "tokensPerSecond": 6821209.69890767,
+      "documentsPerSecond": 68212.0969890767
+    },
+    {
+      "dataset": "unicode",
+      "size": 100,
+      "operation": "alt-text",
+      "name": "simhash-js 32",
+      "count": 32,
+      "medianMs": 0.05672918750000022,
+      "p95Ms": 0.05762109374999724,
+      "p99Ms": 0.05762109374999724,
+      "samples": [
+        0.05672918750000022,
+        0.054651062499999625,
+        0.05762109374999724
+      ],
+      "ops": 17627.610125739877,
+      "tokensPerSecond": null,
+      "documentsPerSecond": 17627.610125739877
+    },
+    {
+      "dataset": "unicode",
+      "size": 100,
+      "operation": "alt-text",
+      "name": "simhash-ts 256",
+      "count": 2,
+      "medianMs": 1.087729500000023,
+      "p95Ms": 1.0896874999999682,
+      "p99Ms": 1.0896874999999682,
+      "samples": [
+        1.0896874999999682,
+        1.0532289999999875,
+        1.087729500000023
+      ],
+      "ops": 919.3462161318405,
+      "tokensPerSecond": null,
+      "documentsPerSecond": 919.3462161318405
+    },
+    {
+      "dataset": "weighted",
+      "size": 10,
+      "operation": "hash",
+      "name": "@biu",
+      "count": 128,
+      "medianMs": 0.019496421875000003,
+      "p95Ms": 0.020652992187499386,
+      "p99Ms": 0.020652992187499386,
+      "samples": [
+        0.020652992187499386,
+        0.019496421875000003,
+        0.01908724218750013
+      ],
+      "ops": 51291.46293670873,
+      "tokensPerSecond": 512914.6293670873,
+      "documentsPerSecond": 51291.46293670873
+    },
+    {
+      "dataset": "weighted",
+      "size": 10,
+      "operation": "hash",
+      "name": "github",
+      "count": 128,
+      "medianMs": 0.018336257812499923,
+      "p95Ms": 0.01907324218749995,
+      "p99Ms": 0.01907324218749995,
+      "samples": [
+        0.01907324218749995,
+        0.018336257812499923,
+        0.01760905468750007
+      ],
+      "ops": 54536.75500342795,
+      "tokensPerSecond": 545367.5500342795,
+      "documentsPerSecond": 54536.75500342795
+    },
+    {
+      "dataset": "weighted",
+      "size": 10,
+      "operation": "hash",
+      "name": "compatible",
+      "count": 1024,
+      "medianMs": 0.0018416337890624357,
+      "p95Ms": 0.001907266601562485,
+      "p99Ms": 0.001907266601562485,
+      "samples": [
+        0.0017707919921875481,
+        0.0018416337890624357,
+        0.001907266601562485
+      ],
+      "ops": 542996.1189564695,
+      "tokensPerSecond": 5429961.189564695,
+      "documentsPerSecond": 542996.1189564695
+    },
+    {
+      "dataset": "weighted",
+      "size": 10,
+      "operation": "hash",
+      "name": "v1-binary",
+      "count": 1024,
+      "medianMs": 0.002101400390625008,
+      "p95Ms": 0.0021175947265624773,
+      "p99Ms": 0.0021175947265624773,
+      "samples": [
+        0.0021175947265624773,
+        0.002089395507812508,
+        0.002101400390625008
+      ],
+      "ops": 475873.13891313,
+      "tokensPerSecond": 4758731.3891313,
+      "documentsPerSecond": 475873.13891313
+    },
+    {
+      "dataset": "weighted",
+      "size": 10,
+      "operation": "hash",
+      "name": "v1-packed",
+      "count": 4096,
+      "medianMs": 0.0007565612792968801,
+      "p95Ms": 0.0007933144531249992,
+      "p99Ms": 0.0007933144531249992,
+      "samples": [
+        0.0007933144531249992,
+        0.0007565612792968801,
+        0.0007262062988281082
+      ],
+      "ops": 1321769.9971763857,
+      "tokensPerSecond": 13217699.971763857,
+      "documentsPerSecond": 1321769.9971763857
+    },
+    {
+      "dataset": "weighted",
+      "size": 10,
+      "operation": "tokenize",
+      "name": "default",
+      "count": 4096,
+      "medianMs": 0.00041149902343751155,
+      "p95Ms": 0.00044476318359373823,
+      "p99Ms": 0.00044476318359373823,
+      "samples": [
+        0.00039889526367187234,
+        0.00041149902343751155,
+        0.00044476318359373823
+      ],
+      "ops": 2430139.4245030466,
+      "tokensPerSecond": 24301394.245030466,
+      "documentsPerSecond": 2430139.4245030466
+    },
+    {
+      "dataset": "weighted",
+      "size": 10,
+      "operation": "text",
+      "name": "v1-default",
+      "count": 1024,
+      "medianMs": 0.0026588535156250037,
+      "p95Ms": 0.0027049960937500783,
+      "p99Ms": 0.0027049960937500783,
+      "samples": [
+        0.0026588535156250037,
+        0.0027049960937500783,
+        0.0024973144531249547
+      ],
+      "ops": 376101.95301223086,
+      "tokensPerSecond": 3761019.5301223085,
+      "documentsPerSecond": 376101.95301223086
+    },
+    {
+      "dataset": "weighted",
+      "size": 100,
+      "operation": "hash",
+      "name": "@biu",
+      "count": 8,
+      "medianMs": 0.19759899999999675,
+      "p95Ms": 0.2085000000000008,
+      "p99Ms": 0.2085000000000008,
+      "samples": [
+        0.2085000000000008,
+        0.18347387499999002,
+        0.19759899999999675
+      ],
+      "ops": 5060.7543560443955,
+      "tokensPerSecond": 506075.4356044396,
+      "documentsPerSecond": 5060.7543560443955
+    },
+    {
+      "dataset": "weighted",
+      "size": 100,
+      "operation": "hash",
+      "name": "github",
+      "count": 8,
+      "medianMs": 0.19641137499999672,
+      "p95Ms": 0.19643237500000055,
+      "p99Ms": 0.19643237500000055,
+      "samples": [
+        0.18687500000000057,
+        0.19643237500000055,
+        0.19641137499999672
+      ],
+      "ops": 5091.354815880784,
+      "tokensPerSecond": 509135.48158807843,
+      "documentsPerSecond": 5091.354815880784
+    },
+    {
+      "dataset": "weighted",
+      "size": 100,
+      "operation": "hash",
+      "name": "compatible",
+      "count": 256,
+      "medianMs": 0.00711816406250021,
+      "p95Ms": 0.007222656250000181,
+      "p99Ms": 0.007222656250000181,
+      "samples": [
+        0.007222656250000181,
+        0.007044433593749844,
+        0.00711816406250021
+      ],
+      "ops": 140485.66332829878,
+      "tokensPerSecond": 14048566.332829878,
+      "documentsPerSecond": 140485.66332829878
+    },
+    {
+      "dataset": "weighted",
+      "size": 100,
+      "operation": "hash",
+      "name": "v1-binary",
+      "count": 256,
+      "medianMs": 0.007549152343750087,
+      "p95Ms": 0.007746746093749923,
+      "p99Ms": 0.007746746093749923,
+      "samples": [
+        0.007368164062500071,
+        0.007746746093749923,
+        0.007549152343750087
+      ],
+      "ops": 132465.20330562623,
+      "tokensPerSecond": 13246520.330562623,
+      "documentsPerSecond": 132465.20330562623
+    },
+    {
+      "dataset": "weighted",
+      "size": 100,
+      "operation": "hash",
+      "name": "v1-packed",
+      "count": 512,
+      "medianMs": 0.005819824218749936,
+      "p95Ms": 0.005876302734375116,
+      "p99Ms": 0.005876302734375116,
+      "samples": [
+        0.005819824218749936,
+        0.005876302734375116,
+        0.005671550781249923
+      ],
+      "ops": 171826.4955113703,
+      "tokensPerSecond": 17182649.55113703,
+      "documentsPerSecond": 171826.4955113703
+    },
+    {
+      "dataset": "weighted",
+      "size": 100,
+      "operation": "tokenize",
+      "name": "default",
+      "count": 512,
+      "medianMs": 0.003200033203125008,
+      "p95Ms": 0.0032720546875000256,
+      "p99Ms": 0.0032720546875000256,
+      "samples": [
+        0.003200033203125008,
+        0.0031652832031250355,
+        0.0032720546875000256
+      ],
+      "ops": 312496.75754096714,
+      "tokensPerSecond": 31249675.754096713,
+      "documentsPerSecond": 312496.75754096714
+    },
+    {
+      "dataset": "weighted",
+      "size": 100,
+      "operation": "text",
+      "name": "v1-default",
+      "count": 256,
+      "medianMs": 0.010068195312499917,
+      "p95Ms": 0.010933105468749815,
+      "p99Ms": 0.010933105468749815,
+      "samples": [
+        0.009950683593749954,
+        0.010933105468749815,
+        0.010068195312499917
+      ],
+      "ops": 99322.66597554726,
+      "tokensPerSecond": 9932266.597554727,
+      "documentsPerSecond": 99322.66597554726
+    },
+    {
+      "dataset": "random-pairs",
+      "size": 10000,
+      "operation": "compare",
+      "name": "@biu",
+      "count": 10000,
+      "medianMs": 0.0004152749999999969,
+      "p95Ms": 0.0004465709000000061,
+      "p99Ms": 0.0004465709000000061,
+      "samples": [
+        0.0004152749999999969,
+        0.0004465709000000061,
+        0.00041185420000000475
+      ],
+      "ops": 2408042.8631629823,
+      "tokensPerSecond": null,
+      "documentsPerSecond": null
+    },
+    {
+      "dataset": "random-pairs",
+      "size": 10000,
+      "operation": "compare",
+      "name": "github",
+      "count": 10000,
+      "medianMs": 0.00041571670000000723,
+      "p95Ms": 0.00041627500000000734,
+      "p99Ms": 0.00041627500000000734,
+      "samples": [
+        0.00041627500000000734,
+        0.00041571670000000723,
+        0.00040958329999999705
+      ],
+      "ops": 2405484.3117920994,
+      "tokensPerSecond": null,
+      "documentsPerSecond": null
+    },
+    {
+      "dataset": "random-pairs",
+      "size": 10000,
+      "operation": "compare",
+      "name": "string",
+      "count": 10000,
+      "medianMs": 0.00014232919999999466,
+      "p95Ms": 0.0001485832999999957,
+      "p99Ms": 0.0001485832999999957,
+      "samples": [
+        0.00014232919999999466,
+        0.0001485832999999957,
+        0.0001410333000000037
+      ],
+      "ops": 7025965.156833858,
+      "tokensPerSecond": null,
+      "documentsPerSecond": null
+    },
+    {
+      "dataset": "random-pairs",
+      "size": 10000,
+      "operation": "compare",
+      "name": "packed",
+      "count": 10000,
+      "medianMs": 0.000020333399999992706,
+      "p95Ms": 0.000038916699999992946,
+      "p99Ms": 0.000038916699999992946,
+      "samples": [
+        0.000038916699999992946,
+        0.000020333399999992706,
+        0.00001607079999999996
+      ],
+      "ops": 49180166.62242216,
+      "tokensPerSecond": null,
+      "documentsPerSecond": null
+    },
+    {
+      "dataset": "random-pairs",
+      "size": 10000,
+      "operation": "distance",
+      "name": "hamming",
+      "count": 10000,
+      "medianMs": 0.000012729200000001128,
+      "p95Ms": 0.0000304958000000056,
+      "p99Ms": 0.0000304958000000056,
+      "samples": [
+        0.0000304958000000056,
+        0.000012729200000001128,
+        0.00001229999999999336
+      ],
+      "ops": 78559532.41365612,
+      "tokensPerSecond": null,
+      "documentsPerSecond": null
+    },
+    {
+      "dataset": "near",
+      "size": 100,
+      "operation": "batch",
+      "name": "hashBatch",
+      "count": 8,
+      "medianMs": 0.2958697500000085,
+      "p95Ms": 0.2983437500000008,
+      "p99Ms": 0.2983437500000008,
+      "samples": [
+        0.2983437500000008,
+        0.29041675000000566,
+        0.2958697500000085
+      ],
+      "ops": 3379.8656334416455,
+      "tokensPerSecond": 10477583.4636691,
+      "documentsPerSecond": 337986.5633441646
+    },
+    {
+      "dataset": "near",
+      "size": 100,
+      "operation": "batch",
+      "name": "map",
+      "count": 8,
+      "medianMs": 0.3056302500000072,
+      "p95Ms": 0.30595312500000205,
+      "p99Ms": 0.30595312500000205,
+      "samples": [
+        0.2907552499999895,
+        0.30595312500000205,
+        0.3056302500000072
+      ],
+      "ops": 3271.927435193265,
+      "tokensPerSecond": 10142975.049099121,
+      "documentsPerSecond": 327192.7435193265
+    },
+    {
+      "dataset": "cold",
+      "size": 1,
+      "name": "startup",
+      "operation": "load",
+      "count": 1,
+      "medianMs": 62.5022919999999,
+      "p95Ms": 63.13345800000002,
+      "p99Ms": 63.13345800000002,
+      "samples": [
+        61.92545800000005,
+        63.13345800000002,
+        62.5022919999999
+      ],
+      "ops": 15.999413269516607,
+      "documentsPerSecond": null,
+      "tokensPerSecond": null
+    },
+    {
+      "dataset": "cold",
+      "size": 1,
+      "name": "import",
+      "operation": "load",
+      "count": 1,
+      "medianMs": 1.236082999999999,
+      "p95Ms": 1.4239169999999994,
+      "p99Ms": 1.4239169999999994,
+      "samples": [
+        1.4239169999999994,
+        1.2174589999999998,
+        1.236082999999999
+      ],
+      "ops": 809.0071621404071,
+      "documentsPerSecond": null,
+      "tokensPerSecond": null
+    }
+  ],
+  "size": {
+    "packed": 28937,
+    "unpacked": 83641,
+    "core": 12926
+  },
+  "skipped": []
+}

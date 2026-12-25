@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 
 const pretty = number => number.toLocaleString('en-US', { maximumFractionDigits: 2 })
@@ -8,7 +8,7 @@ export function summary({ metadata, rows }) {
   const { config, cpu, os, arch, node, date } = metadata
   const lines = [
     'Measured on ' + date.slice(0, 10) + ' with Node ' + node + ' on ' + cpu + ' (' + os + ', ' + arch + ').',
-    'Rates below are medians across ' + config.datasets.length + ' datasets, using the median of ' +
+    'Hash rates are medians across ' + config.datasets.length + ' datasets, using the median of ' +
       config.rounds + ' rounds per dataset. Speedups are medians of paired ratios.',
     '',
     '| Tokens | @biu docs/s | GitHub docs/s | Compatible docs/s | vs @biu | v1 packed docs/s¹ |',
@@ -38,6 +38,7 @@ export function summary({ metadata, rows }) {
 
 export function report(result, update = false) {
   const { metadata, rows, size, skipped } = result
+  mkdirSync('bench/results', { recursive: true })
   const base = 'bench/results/' + metadata.config.mode
   const keys = Object.keys(rows[0]).filter(k => k !== 'samples')
   const csv = [keys.join(','), ...rows.map(row => keys.map(k => JSON.stringify(row[k] ?? '')).join(','))]
@@ -67,7 +68,8 @@ export function report(result, update = false) {
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const modes = ['full', 'compare', 'standard', 'quick']
-  const mode = modes.find(m => process.argv.includes(m)) ?? modes.find(m => existsSync('bench/results/' + m + '.json'))
+  const source = process.argv.includes('--reference') ? 'bench/reference/' : 'bench/results/'
+  const mode = modes.find(m => process.argv.includes(m)) ?? modes.find(m => existsSync(source + m + '.json'))
   if (!mode) throw new Error('First run npm run bench')
-  report(JSON.parse(readFileSync('bench/results/' + mode + '.json')), process.argv.includes('--readme'))
+  report(JSON.parse(readFileSync(source + mode + '.json')), process.argv.includes('--readme'))
 }

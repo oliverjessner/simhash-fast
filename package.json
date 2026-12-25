@@ -33,6 +33,7 @@
     "bench:compare": "node bench/run.js compare",
     "bench:memory": "node --expose-gc bench/memory.js",
     "bench:report": "node bench/report.js",
+    "bench:latency": "node bench/latency.js",
     "bench:variants": "node bench/variants.js"
   },
   "devDependencies": {
