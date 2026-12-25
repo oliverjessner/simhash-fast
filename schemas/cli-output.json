@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "simhash-fast machine output",
+  "description": "One object per stdout line in JSON or JSONL mode, or one error object on stderr.",
+  "oneOf": [
+    { "$ref": "#/$defs/fingerprint" },
+    { "$ref": "#/$defs/comparison" },
+    { "$ref": "#/$defs/diagnostic" },
+    {
+      "type": "object",
+      "properties": { "version": { "type": "string" } },
+      "required": ["version"],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": { "help": { "type": "string" } },
+      "required": ["help"],
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "fingerprint": {
+      "type": "object",
+      "properties": {
+        "hash": { "type": "string", "pattern": "^[01]{64}$" },
+        "id": {
+          "anyOf": [
+            { "type": "string" },
+            { "type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991 }
+          ]
+        }
+      },
+      "required": ["hash"],
+      "additionalProperties": false
+    },
+    "comparison": {
+      "type": "object",
+      "properties": {
+        "distance": { "type": "integer", "minimum": 0, "maximum": 64 },
+        "similarity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "threshold": { "type": "number", "minimum": 0, "maximum": 1 },
+        "similar": { "type": "boolean" }
+      },
+      "required": ["distance", "similarity"],
+      "dependentRequired": { "similar": ["threshold"], "threshold": ["similar"] },
+      "additionalProperties": false
+    },
+    "diagnostic": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": { "enum": ["USAGE", "INPUT", "IO", "INTERNAL"] },
+            "message": { "type": "string" },
+            "line": { "type": "integer", "minimum": 1 }
+          },
+          "required": ["code", "message"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["error"],
+      "additionalProperties": false
+    }
+  }
+}

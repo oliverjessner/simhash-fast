@@ -1,0 +1,48 @@
+{
+  "name": "simhash-fast",
+  "version": "1.0.0",
+  "description": "Dependency-free JavaScript SimHash for near-duplicate detection with packed 64-bit fingerprints, @biu compatibility and a JSONL CLI",
+  "license": "MIT",
+  "author": "Oliver Jessner",
+  "repository": { "type": "git", "url": "git+https://github.com/oliverjessner/simhash-fast.git" },
+  "bugs": { "url": "https://github.com/oliverjessner/simhash-fast/issues" },
+  "homepage": "https://github.com/oliverjessner/simhash-fast#readme",
+  "keywords": ["simhash", "similarity", "hamming-distance", "near-duplicate", "deduplication", "fingerprint", "locality-sensitive-hashing", "rag", "jsonl", "cli"],
+  "type": "module",
+  "engines": { "node": ">=22.13.0" },
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": { "types": "./index.d.ts", "import": "./index.js", "require": "./index.js", "default": "./index.js" },
+    "./package.json": "./package.json",
+    "./schemas/*": "./schemas/*"
+  },
+  "sideEffects": false,
+  "bin": { "simhash-fast": "bin/simhash-fast.js" },
+  "files": ["index.js", "index.d.ts", "bin", "schemas", "llms.txt", "llms-full.txt"],
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "test:types": "tsc -p test/types",
+    "test:browser": "node --test scripts/browser.js",
+    "test:package": "node scripts/package.js",
+    "coverage": "node --experimental-test-coverage --test-coverage-include=index.js --test-coverage-include=bin/*.js --test \"test/*.test.js\"",
+    "accuracy": "node evaluation/run.js",
+    "bench": "node bench/run.js standard",
+    "bench:quick": "node bench/run.js quick",
+    "bench:full": "node bench/run.js full",
+    "bench:compare": "node bench/run.js compare",
+    "bench:memory": "node --expose-gc bench/memory.js",
+    "bench:report": "node bench/report.js",
+    "bench:variants": "node bench/variants.js"
+  },
+  "devDependencies": {
+    "@biu/simhash": "0.1.1",
+    "ajv": "8.20.0",
+    "playwright": "1.66.1",
+    "simhash": "0.1.0",
+    "simhash-js": "1.0.0",
+    "simhash-ts": "0.2.0",
+    "simhash-upstream": "https://codeload.github.com/nanokind/simhash/tar.gz/78801a31416fca9e3b69aaac7097898db2182650",
+    "typescript": "5.9.3"
+  }
+}

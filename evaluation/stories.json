@@ -1,0 +1,202 @@
+[
+  {
+    "id": "rail",
+    "title": "Valley train returns after bridge repairs",
+    "lead": "Passenger trains crossed the North Fork on Monday for the first time since a flood damaged the railway bridge in March.",
+    "detail": "Crews spent six weeks replacing steel supports. The railway will run four return trips each day while engineers monitor the river bank.",
+    "edit": ["six weeks", "nearly six weeks"],
+    "alternate": "First passengers cross North Fork since spring floods",
+    "syndication": "Rail link restored\nThe first train across the North Fork since March carried passengers on Monday after repairs to the railway bridge.",
+    "sameTopic": "South Fork line to close for tunnel work\nPassenger trains will stop running on the South Fork railway in May. Crews will spend three weeks replacing lights and fans in the old tunnel. Buses will carry passengers across the valley while engineers work."
+  },
+  {
+    "id": "reef",
+    "title": "Reef survey finds signs of recovery",
+    "lead": "A team of volunteer divers has mapped new coral growth on the eastern edge of Glass Island.",
+    "detail": "The divers photographed the same stretch of reef every month for three years. They plan to publish the photographs and temperature readings in September.",
+    "edit": ["new coral growth", "fresh coral growth"],
+    "alternate": "Volunteer divers spot coral off Glass Island",
+    "syndication": "Coral grows again off Glass Island\nVolunteer divers have found new growth along the eastern edge of the reef.",
+    "sameTopic": "Tour operators agree on summer diving limits\nVisitors to Glass Island will need a permit to dive on the western reef. Local guides say the limit of ten divers per boat should prevent damage to the coral."
+  },
+  {
+    "id": "bakery",
+    "title": "Community bakery opens its doors",
+    "lead": "A former post office in Elm Square served its first customers as a cooperative bakery on Friday.",
+    "detail": "Twenty families share the cost of the oven and buy flour from a nearby mill. Each member takes a turn at the counter on market days.",
+    "edit": ["on Friday", "on Friday morning"],
+    "alternate": "Families turn empty post office into a place to bake",
+    "syndication": "Elm Square gets a new bakery\nA cooperative of local families sold its first bread on Friday in the old post office.",
+    "sameTopic": "Bakers prepare for flour shortage\nThe mill outside Elm Square will close for maintenance this month and local bakeries are buying extra supplies. The owner expects to sell flour again by August."
+  },
+  {
+    "id": "comet",
+    "title": "Observatory extends hours for comet",
+    "lead": "Ridge Observatory will stay open past midnight on Saturday as a faint comet passes the northern sky.",
+    "detail": "Visitors can use two telescopes on the roof if clouds clear. The astronomy club will also project live images on a screen in the hall.",
+    "edit": ["a faint comet", "a small comet"],
+    "alternate": "A late night for stargazers on the ridge",
+    "syndication": "Comet watch planned for Saturday\nRidge Observatory has invited visitors to a viewing session that will last past midnight.",
+    "sameTopic": "Ridge Observatory extends hours for eclipse\nRidge Observatory will stay open past midnight on Tuesday for a lunar eclipse. Visitors can use two telescopes on the roof if clouds clear. The astronomy club will also project live images on a screen in the hall."
+  },
+  {
+    "id": "piano",
+    "title": "School uncovers lost piano rolls",
+    "lead": "Students clearing a cupboard in the old music room found a wooden crate of piano rolls from the 1920s.",
+    "detail": "The school has asked a museum to identify the songs before a concert in June. A local repair shop offered to restore the player piano.",
+    "edit": ["clearing a cupboard", "emptying a cupboard"],
+    "alternate": "Century old music found during school cleanup",
+    "syndication": "Piano rolls found at school\nA class discovered a crate of music from the 1920s while clearing the old music room.",
+    "sameTopic": "Museum hosts school concert\nTickets for a student piano recital sold out in June. The concert will take place in the museum gallery and proceeds will pay for music lessons at the village school."
+  },
+  {
+    "id": "seed",
+    "title": "Hill farms test a new bean crop",
+    "lead": "Farmers along the Copper Ridge have set aside ten fields for a trial of beans that need less water.",
+    "detail": "Researchers will weigh the harvest from each plot and record how often the plants need irrigation. The trial will continue for two more summers.",
+    "edit": ["a trial", "a field trial"],
+    "alternate": "Can beans thrive on dry hillsides",
+    "syndication": "Farmers try to save water\nA bean trial on the Copper Ridge could reduce the need for irrigation on hill farms.",
+    "sameTopic": "Seed bank preserves hill varieties\nFarmers from Copper Ridge have donated seeds from last summer's bean harvest to the regional seed bank. Researchers will check the seeds for disease before placing them in cold storage."
+  },
+  {
+    "id": "marathon",
+    "title": "River race sets a record for entries",
+    "lead": "More than eight hundred runners have signed up for the annual River Bend marathon in October.",
+    "detail": "Organizers added a second wave at the start to ease congestion on the narrow towpath. Road closures will last until noon.",
+    "edit": ["at the start", "at the starting line"],
+    "alternate": "Record field expected at River Bend marathon",
+    "syndication": "Marathon draws a crowd\nOver eight hundred runners plan to take part in the October race at River Bend.",
+    "sameTopic": "River Bend runners collect winter coats\nThe marathon club is asking runners to bring warm clothing to a charity race on the towpath in December. Organizers hope to collect a hundred coats for the shelter."
+  },
+  {
+    "id": "battery",
+    "title": "Hospital switches on backup battery",
+    "lead": "Harbor Hospital connected a large battery to its rooftop solar panels this week after a year of construction.",
+    "detail": "The system can supply the emergency ward for four hours during a power cut. Engineers will test the battery every month alongside the diesel generators.",
+    "edit": ["this week", "earlier this week"],
+    "alternate": "Solar storage keeps emergency lights on",
+    "syndication": "New power reserve for Harbor Hospital\nA battery connected to the solar panels on the hospital roof went into service this week.",
+    "sameTopic": "Engineers replace batteries in ambulances\nThe Harbor Hospital fleet will get new batteries to run lights and equipment when engines are off. Ambulance drivers reported several power failures during winter."
+  },
+  {
+    "id": "ferry",
+    "title": "Wind cancels morning ferry",
+    "lead": "High winds forced the port to cancel the first ferry to Bell Island on Wednesday.",
+    "detail": "Passengers can use their tickets on the afternoon service or request a refund at the terminal.",
+    "edit": ["first ferry", "first scheduled ferry"],
+    "alternate": "Bell Island passengers face delays",
+    "syndication": "No early ferry\nThe first sailing to Bell Island was cancelled on Wednesday because of high winds.",
+    "sameTopic": "Fog cancels morning ferry\nThick fog forced the port to cancel the first ferry to Bell Island on Friday. Passengers can use their tickets on the afternoon service or request a refund at the terminal."
+  },
+  {
+    "id": "museum",
+    "title": "Archive releases maps of old city lanes",
+    "lead": "The city archive has published digital copies of hand drawn maps that trace the expansion of the wool district.",
+    "detail": "A group of retired surveyors spent the winter matching historic street names with modern addresses. Readers can search the collection by street or year.",
+    "edit": ["the winter", "last winter"],
+    "alternate": "Historic street maps go online",
+    "syndication": "Digital maps show how a city grew\nThe archive now offers online access to maps of the old wool district.",
+    "sameTopic": "Archive asks for family photographs\nA new city exhibition will show how the wool district changed as factories closed. Curators want pictures of street markets and the lanes behind the old warehouses."
+  },
+  {
+    "id": "otter",
+    "title": "Otter pups spotted near canal lock",
+    "lead": "A camera beside the lock at Moss Canal recorded two young otters following an adult into the water at dawn.",
+    "detail": "Rangers moved a footpath away from the bank last autumn to protect nesting sites. They asked dog owners to keep pets on a lead near the lock.",
+    "edit": ["A camera", "A wildlife camera"],
+    "alternate": "Canal camera catches young otters at dawn",
+    "syndication": "Otters return to Moss Canal\nRangers shared footage of two pups swimming with an adult beside the lock.",
+    "sameTopic": "Canal rangers build crossing for otters\nA new ledge under the road bridge will let otters cross the canal without climbing onto the road. Rangers plan to install a camera to count crossings."
+  },
+  {
+    "id": "network",
+    "title": "Library lends portable internet routers",
+    "lead": "Card holders at the Pine Street library can now borrow one of thirty wireless routers for up to a month.",
+    "detail": "A grant covers data charges for the first year. Staff will hold a workshop on Tuesday to help families connect laptops and phones.",
+    "edit": ["a workshop", "a free workshop"],
+    "alternate": "New lending scheme helps families get online",
+    "syndication": "Internet access on loan\nThe Pine Street library has made thirty routers available for card holders to take home.",
+    "sameTopic": "Pine Street library changes wireless network\nThe public internet service at the library will be unavailable on Tuesday while staff replace equipment. Visitors can still borrow laptops and use the reading room."
+  },
+  {
+    "id": "glass",
+    "title": "Bottle deposit scheme expands to cafes",
+    "lead": "Twelve cafes in the waterfront district will start accepting empty glass bottles for a small refund next month.",
+    "detail": "A truck will collect the bottles every evening and take them to a washing plant. Local dairies have agreed to buy the clean glass.",
+    "edit": ["next month", "early next month"],
+    "alternate": "Waterfront customers can return bottles with their coffee",
+    "syndication": "More places to return glass bottles\nA dozen cafes will join a bottle deposit scheme in the waterfront district next month.",
+    "sameTopic": "Waterfront glass plant seeks night shift workers\nThe bottle washing plant is hiring drivers and engineers after winning a contract with two dairies. The new shift will process empty bottles from the whole district."
+  },
+  {
+    "id": "festival",
+    "title": "Storm moves outdoor cinema indoors",
+    "lead": "The final film of the summer festival will screen at the town hall instead of the park on Sunday.",
+    "detail": "Organizers made the change after a storm warning. All tickets remain valid and the doors will open at seven.",
+    "edit": ["at seven", "at seven in the evening"],
+    "alternate": "Town hall to host festival finale",
+    "syndication": "Change of venue for Sunday film\nThe summer festival will end with a screening in the town hall.",
+    "sameTopic": "Festival announces outdoor cinema program\nThe summer festival opens on Sunday with a silent film in the park. A local band will perform before the screening and tickets go on sale at the town hall."
+  },
+  {
+    "id": "snow",
+    "title": "Snow shuts east pass",
+    "lead": "The east pass closed to traffic on Monday after heavy snow.",
+    "detail": "Drivers should take the valley road until crews clear the pass.",
+    "edit": ["heavy snow", "heavy snowfall"],
+    "alternate": "Mountain road blocked",
+    "syndication": "Pass closed\nSnow blocked the east pass on Monday.",
+    "sameTopic": "Snow shuts west pass\nThe west pass closed to traffic on Friday after heavy snow. Drivers should take the valley road until crews clear the pass."
+  },
+  {
+    "id": "robot",
+    "title": "Students build a robot to sort library books",
+    "lead": "A college team demonstrated a wheeled robot that reads labels and carries returned books to the right shelf.",
+    "detail": "The prototype uses a small camera and a map of the library floor. Students plan to test it after closing time for the rest of the term.",
+    "edit": ["small camera", "compact camera"],
+    "alternate": "Robot joins the night shift in the college library",
+    "syndication": "College tests a library robot\nStudents have built a machine that uses labels to organize returned books.",
+    "sameTopic": "College team wins robot contest\nA group of students built a robot to carry boxes through a maze. Judges praised the design of the wheels and the camera that reads signs on the floor."
+  },
+  {
+    "id": "market",
+    "title": "Fish market moves to temporary pier",
+    "lead": "Traders at the harbor will sell the morning catch from a covered pier while builders repair the market roof.",
+    "detail": "The council has installed cold storage and a row of sinks beside the boats. Work on the main building should finish in time for winter.",
+    "edit": ["covered pier", "nearby covered pier"],
+    "alternate": "Harbor traders find shelter during roof repairs",
+    "syndication": "Fish sales move outdoors\nThe harbor market will operate from the pier until repairs to the roof are complete.",
+    "sameTopic": "Fish traders vote to change opening hours\nThe market will open at dawn to allow crews to sell the catch directly from their boats. The harbor council will review the change after winter."
+  },
+  {
+    "id": "clay",
+    "title": "Potters revive traditional blue glaze",
+    "lead": "A studio in Clay Lane has recreated the blue glaze once used on bowls from the old village kiln.",
+    "detail": "The potters studied fragments found during work on a garden wall. They will present their first batch of bowls at a craft fair in April.",
+    "edit": ["a garden wall", "an old garden wall"],
+    "alternate": "Broken bowls reveal a forgotten recipe",
+    "syndication": "Village glaze returns\nPotters working in Clay Lane have matched the blue of bowls fired in the village kiln.",
+    "sameTopic": "Clay Lane studio opens a second kiln\nLocal potters can now fire large garden pots and tiles in a shared kiln behind the studio. The village craft fair paid for the work."
+  },
+  {
+    "id": "clinic",
+    "title": "Mobile clinic adds two rural stops",
+    "lead": "A traveling dental clinic will visit schools in Ash Grove and Long Meadow every second Thursday from May.",
+    "detail": "The van has a folding chair and space for two nurses. Families can book a visit through the school office.",
+    "edit": ["a visit", "an appointment"],
+    "alternate": "Dental van to visit more village schools",
+    "syndication": "School dental visits expanded\nChildren in Ash Grove and Long Meadow will see a mobile clinic from May.",
+    "sameTopic": "Mobile clinic changes route for summer\nA traveling eye clinic will visit schools in Long Meadow and Pine Hill every second Tuesday from July. The van has a folding chair and space for two nurses. Families can book a visit through the school office."
+  },
+  {
+    "id": "orchard",
+    "title": "Orchard shares surplus apples",
+    "lead": "Workers at Spring Hill orchard donated half a tonne of apples to the community kitchen after an early harvest.",
+    "detail": "Volunteers will turn bruised fruit into sauce and pack the rest in boxes for families. The kitchen expects another delivery next week.",
+    "edit": ["an early harvest", "an unusually early harvest"],
+    "alternate": "Community kitchen receives a bumper harvest",
+    "syndication": "Spring Hill donates fruit\nAn early harvest has left a local kitchen with half a tonne of apples.",
+    "sameTopic": "Spring Hill orchard plants winter apples\nWorkers have planted two hundred trees to extend the harvest season. The orchard plans to sell the fruit in small boxes at the community market."
+  }
+]

@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "simhash-fast batch input record",
+  "description": "One JSON object per input line. See $defs.invocation for the structured equivalent of CLI arguments.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["text"],
+  "properties": {
+    "text": { "type": "string" },
+    "id": {
+      "anyOf": [
+        { "type": "string" },
+        { "type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991 }
+      ]
+    }
+  },
+  "$defs": {
+    "hash": { "type": "string", "pattern": "^[01]{64}$" },
+    "path": { "type": "string", "minLength": 1, "description": "Use - for stdin" },
+    "invocation": {
+      "description": "Normalize --stdin to a path of -, --json to format=json and short flags to long names. Omit unset flags.",
+      "type": "object",
+      "required": ["command"],
+      "properties": {
+        "command": { "enum": ["hash", "compare", "distance", "batch", "help", "version"] },
+        "format": { "enum": ["text", "json", "jsonl"] },
+        "quiet": { "type": "boolean" }
+      },
+      "oneOf": [
+        {
+          "properties": { "command": { "enum": ["help", "version"] } }
+        },
+        {
+          "properties": { "command": { "const": "hash" } },
+          "oneOf": [
+            { "required": ["text"], "properties": { "text": { "type": "string" } } },
+            { "required": ["file"], "properties": { "file": { "$ref": "#/$defs/path" } } }
+          ]
+        },
+        {
+          "properties": { "command": { "const": "batch" }, "input": { "$ref": "#/$defs/path" } },
+          "required": ["input"]
+        },
+        {
+          "properties": {
+            "threshold": { "type": "number", "minimum": 0, "maximum": 1 }
+          },
+          "oneOf": [
+            {
+              "properties": {
+                "command": { "const": "distance" },
+                "hashA": { "$ref": "#/$defs/hash" },
+                "hashB": { "$ref": "#/$defs/hash" }
+              },
+              "required": ["hashA", "hashB"]
+            },
+            {
+              "properties": { "command": { "const": "compare" } },
+              "oneOf": [
+                {
+                  "properties": { "textA": { "type": "string" }, "textB": { "type": "string" } },
+                  "required": ["textA", "textB"]
+                },
+                {
+                  "properties": {
+                    "file-a": { "$ref": "#/$defs/path" },
+                    "file-b": { "$ref": "#/$defs/path" }
+                  },
+                  "required": ["file-a", "file-b"],
+                  "not": { "properties": { "file-a": { "const": "-" }, "file-b": { "const": "-" } } }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "unevaluatedProperties": false
+    }
+  }
+}
