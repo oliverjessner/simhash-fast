@@ -40,13 +40,13 @@ See the [benchmark methodology](docs/benchmarks.md) and [raw samples](bench/refe
 
 ## Installation
 
-This branch is unreleased. In a checkout, run `npm pack` and install the local tarball in a consumer project.
-
 ```sh
-npm install /path/to/simhash-fast-1.0.0.tgz
+npm install simhash-fast
 ```
 
-Node 22.13+ supports both module systems. For a browser, serve `index.js` as an ES module and import it by URL. The core requires Unicode set notation in regular expressions. There is no build or runtime service.
+**Node.js 22.13+** supports both ESM (`import`) and CommonJS (`require`).
+
+**Browsers** can import `index.js` directly as an ES module. Serve the file from your site and use its URL in the import. The browser must support Unicode sets in regular expressions (the `v` flag).
 
 ## Quick start
 

@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 (unreleased)
+## 1.0.0 (2026-12-25)
 
 - Add compatibility with documented weighted inputs and similarity from `@biu/simhash@0.1.1`.
 - Introduce `simhash64-v1`, packed operations, text preprocessing and ordered batches.
